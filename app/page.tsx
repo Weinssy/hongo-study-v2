@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HIRAGANA_CARDS, KATAKANA_CARDS, VOCAB_CARDS } from "@/lib/cards";
+import { COMPANION_URL } from "@/lib/site";
 import HomeSpecimenCard from "./components/HomeSpecimenCard";
 
 export default function HomePage() {
@@ -116,15 +117,25 @@ export default function HomePage() {
             <h2 id="tamu-judul">Mulai langsung tanpa wajib mendaftar</h2>
             <p className="page-lead">
               Seluruh 192 kartu terbuka di mode tamu dan progres tersimpan di
-              perangkat ini. Masuk akun kapan saja jika ingin menyinkronkan
-              riwayat ulangan.
+              perangkat ini. Masuk dengan Google atau email kapan saja untuk
+              menyinkronkan ulangan lintas perangkat. Butuh kamus tata bahasa,
+              roleplay percakapan, lab 3D, atau aplikasi Android offline? Buka
+              portal pendamping Hongo Study.
             </p>
           </div>
           <div className="closing-actions">
+            <a
+              href={COMPANION_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn"
+            >
+              Buka Portal Hongo Study ↗
+            </a>
             <Link href="/tentang" className="btn">
-              Baca batasan isi
+              Tentang ekosistem
             </Link>
-            <Link href="/masuk" className="btn">
+            <Link href="/masuk" className="btn btn-primary">
               Masuk atau daftar
             </Link>
           </div>

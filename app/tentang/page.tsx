@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { COMPANION_URL, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Tentang: Hongo Study v2",
-  description: "Apa itu Hongo Study v2, cara memakainya, dan batas isinya saat ini.",
+  title: `Tentang: ${SITE_NAME}`,
+  description:
+    "Peran Hongo Study SRS dalam ekosistem Hongo Study, cara memakai latihan terjadwal SM-2, dan rencana konten berikutnya.",
 };
 
 export default function TentangPage() {
@@ -11,18 +13,40 @@ export default function TentangPage() {
     <>
       <section className="workspace-aura aura-surface">
         <div className="workspace-aura-inner">
-          <h1>Tentang Hongo Study v2</h1>
+          <h1>Tentang {SITE_NAME}</h1>
           <p className="page-lead">
-            Hongo Study v2 adalah aplikasi web untuk belajar bahasa Jepang dari
-            nol: 46 hiragana, 46 katakana, dan 100 kosakata JLPT N5. Versi
-            sebelumnya hanya menampilkan materi; versi ini mengingat progresmu
-            dan mengatur kapan tiap kartu perlu diulang.
+            {SITE_NAME} adalah platform latihan hafalan bahasa Jepang berbasis
+            pengulangan terjadwal (SM-2) dan akun tersinkron — pendamping resmi
+            dari portal referensi{" "}
+            <a href={COMPANION_URL} target="_blank" rel="noopener noreferrer">
+              Hongo Study ↗
+            </a>
+            .
           </p>
         </div>
       </section>
 
       <div className="page-shell">
         <article className="article-sheet">
+          <section className="article-section">
+            <h2>Dua pendamping dalam satu ekosistem</h2>
+            <p>
+              <strong>Hongo Study</strong> (
+              <a href={COMPANION_URL} target="_blank" rel="noopener noreferrer">
+                hongo-study.vercel.app ↗
+              </a>
+              ) berfokus sebagai portal referensi dan eksplorasi offline —
+              termasuk kamus pola tata bahasa, simulasi roleplay percakapan, lab
+              visual 3D, dan aplikasi Android offline.
+            </p>
+            <p>
+              <strong>{SITE_NAME}</strong> berfokus sebagai mesin hafalan harian
+              yang mengingat progresmu lintas perangkat: kartu jatuh tempo SM-2,
+              kuis adaptif berdasarkan kartu terlemah, target harian, serta
+              streak dan lencana yang tersinkron ke akun.
+            </p>
+          </section>
+
           <section className="article-section">
             <h2>Cara pakai</h2>
             <p>
@@ -33,30 +57,37 @@ export default function TentangPage() {
             </p>
             <p>
               <Link href="/kuis">Kuis</Link> berisi 10 soal pilihan ganda dan
-              ketik romaji. Bila kamu masuk dengan akun, soal diambil dari kartu
-              yang paling lemah menurut data ulanganmu. Kosakata juga bisa
-              disaring per tema di <Link href="/kartu">daftar kartu</Link>.
+              ketik romaji. Bila kamu masuk dengan akun, soal diprioritaskan
+              dari kartu yang paling lemah menurut data ulanganmu. Kosakata juga
+              bisa disaring per tema di <Link href="/kartu">daftar kartu</Link>.
             </p>
             <p>
-              <Link href="/dashboard">Dashboard</Link> merangkum streak hari
-              belajarmu, kartu yang sudah dikuasai, grafik aktivitas 7 atau 30
-              hari, dan lencana pencapaian.
+              <Link href="/dashboard">Dashboard</Link> merangkum streak harian,
+              kartu yang sudah dikuasai, grafik aktivitas 7 atau 30 hari, target
+              harian, dan lencana pencapaian.
             </p>
             <p>
-              Mode tamu memungkinkan semua materi dan sesi belajar dipakai tanpa
-              akun; progres tersimpan di perangkat yang kamu pakai.{" "}
-              <Link href="/masuk">Akun</Link> membuat progres yang sama tersimpan
-              di server dan bisa dibuka dari perangkat lain.
+              Mode tamu memungkinkan seluruh materi dan latihan dipakai tanpa
+              akun (tersimpan di perangkat).{" "}
+              <Link href="/masuk">Masuk dengan Google atau email</Link> untuk
+              menyinkronkan progres, riwayat kuis, streak, dan target harian
+              lintas perangkat.
             </p>
           </section>
 
           <section className="article-section">
-            <h2>Batas isi saat ini</h2>
+            <h2>Cakupan materi saat ini &amp; tahap berikutnya</h2>
             <p>
-              Isi v2 berhenti di kana dasar dan kosakata N5. Belum ada kanji
-              terpisah, belum ada audio pelafalan, dan belum ada level N4.
-              Keterbatasan ini disengaja agar fondasi akun, jadwal ulangan, dan
-              kuis terselesaikan terlebih dulu sebelum isinya diperluas.
+              Saat ini {SITE_NAME} mencakup 46 hiragana dasar, 46 katakana
+              dasar, dan 100 kosakata JLPT N5 bertema. Pada pembaruan berikutnya
+              secara bertahap akan ditambahkan audio pelafalan neural, kana
+              dakuten/youon, dek Kanji N5, serta perluasan kosakata hingga N4 —
+              sementara materi tata bahasa panjang, roleplay, dan lab 3D tetap
+              hidup di portal pendamping{" "}
+              <a href={COMPANION_URL} target="_blank" rel="noopener noreferrer">
+                Hongo Study ↗
+              </a>
+              .
             </p>
           </section>
         </article>

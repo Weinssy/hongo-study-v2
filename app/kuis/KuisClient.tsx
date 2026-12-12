@@ -13,8 +13,12 @@ import {
   type QuizPoolItem,
   type QuizQuestion,
 } from "@/lib/quiz";
-import { loadProgress, saveQuizResult } from "@/lib/progress-store";
-import { loadLocalQuizHistory, type QuizHistoryEntry } from "@/lib/local-store";
+import {
+  loadProgress,
+  loadQuizHistory,
+  saveQuizResult,
+  type QuizHistoryEntry,
+} from "@/lib/progress-store";
 import { useAuth } from "@/lib/auth";
 import { StudioProgress } from "@/app/components/StudioControls";
 import { showStudioToast } from "@/app/components/StudioToastHost";
@@ -42,7 +46,7 @@ function toPoolItem(card: Card): QuizPoolItem {
 }
 
 export default function KuisClient() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [phase, setPhase] = useState<Phase>("setup");
   const [mode, setMode] = useState<QuizMode>("campuran");
   const [theme, setTheme] = useState<string>("");
@@ -56,8 +60,15 @@ export default function KuisClient() {
   const savedRef = useRef(false);
 
   useEffect(() => {
-    setHistory(loadLocalQuizHistory().slice(-5).reverse());
-  }, [phase]);
+    if (authLoading) return;
+    let active = true;
+    void loadQuizHistory(user, 5).then((rows) => {
+      if (active) setHistory(rows);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user, authLoading, phase]);
 
   async function startQuiz() {
     setStartError(null);

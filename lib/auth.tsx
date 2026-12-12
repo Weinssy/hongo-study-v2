@@ -14,12 +14,14 @@ import {
   type ReactNode,
 } from "react";
 import type { User } from "@supabase/supabase-js";
+import { buildOAuthRedirectUrl } from "./auth-helpers";
 import { getSupabaseClient } from "./supabase/client";
 
 export interface AuthContextValue {
   user: User | null;
   loading: boolean;
   supabaseReady: boolean;
+  signInWithGoogle: (nextPath?: string) => Promise<{ error: string | null }>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signUp: (
     email: string,
@@ -63,6 +65,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [client]);
 
+  const signInWithGoogle = useCallback(
+    async (nextPath?: string) => {
+      if (!client) return { error: "Login Google belum aktif: Supabase belum terhubung." };
+      const redirectTo =
+        typeof window !== "undefined"
+          ? buildOAuthRedirectUrl(window.location.origin, nextPath)
+          : undefined;
+      const { error } = await client.auth.signInWithOAuth({
+        provider: "google",
+        options: redirectTo ? { redirectTo } : undefined,
+      });
+      return { error: error ? error.message : null };
+    },
+    [client],
+  );
+
   const signIn = useCallback(
     async (email: string, password: string) => {
       if (!client) return { error: "Login belum aktif: Supabase belum terhubung." };
@@ -96,8 +114,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [client]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, loading, supabaseReady, signIn, signUp, signOut }),
-    [user, loading, supabaseReady, signIn, signUp, signOut],
+    () => ({ user, loading, supabaseReady, signInWithGoogle, signIn, signUp, signOut }),
+    [user, loading, supabaseReady, signInWithGoogle, signIn, signUp, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

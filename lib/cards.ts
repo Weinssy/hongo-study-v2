@@ -1,13 +1,13 @@
 import { HIRAGANA, KATAKANA } from "@/data/kana";
 import { VOCAB_N5, type VocabTheme } from "@/data/vocab";
 
-export type CardType = "kana" | "vocab";
+export type CardType = "kana" | "vocab" | "kanji";
 export type KanaScript = "hiragana" | "katakana";
+export type CardLevel = "N5" | "N4";
 
 /**
  * Bentuk kartu gabungan — mencerminkan kolom tabel Supabase `cards`
- * (lihat supabase/migrations/0001_init.sql) supaya Fase 2 bisa menukar
- * sumber data lokal ini dengan query Supabase tanpa mengubah UI.
+ * (lihat supabase/migrations/0001_init.sql & 0003_v2_1_sync_and_schema.sql).
  */
 export interface Card {
   id: string;
@@ -18,9 +18,9 @@ export interface Card {
   example?: string;
   exampleId?: string;
   script?: KanaScript;
-  /** Tema kosakata (Fase 3). Hanya ada di dataset lokal; tabel Supabase
-   *  `cards` belum punya kolom tema (lihat laporan Fase 3). */
   theme?: VocabTheme;
+  level: CardLevel;
+  audioKey?: string | null;
   sortOrder: number;
 }
 
@@ -31,6 +31,8 @@ export const HIRAGANA_CARDS: Card[] = HIRAGANA.map((k, i) => ({
   back: k.romaji,
   romaji: k.romaji,
   script: "hiragana",
+  level: "N5",
+  audioKey: null,
   sortOrder: i,
 }));
 
@@ -41,6 +43,8 @@ export const KATAKANA_CARDS: Card[] = KATAKANA.map((k, i) => ({
   back: k.romaji,
   romaji: k.romaji,
   script: "katakana",
+  level: "N5",
+  audioKey: null,
   sortOrder: i,
 }));
 
@@ -53,6 +57,8 @@ export const VOCAB_CARDS: Card[] = VOCAB_N5.map((v, i) => ({
   example: v.example,
   exampleId: v.exampleId,
   theme: v.theme,
+  level: "N5",
+  audioKey: null,
   sortOrder: i,
 }));
 

@@ -8,7 +8,7 @@
 
 export interface QuizPoolItem {
   id: string;
-  kind: "kana" | "vocab";
+  kind: "kana" | "vocab" | "kanji";
   front: string;
   back: string;
   romaji: string;

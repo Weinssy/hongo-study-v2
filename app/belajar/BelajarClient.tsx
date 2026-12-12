@@ -12,8 +12,13 @@ import {
   selectDueCards,
   type GradeName,
 } from "@/lib/srs";
-import { loadProgress, saveReview, type ProgressMap } from "@/lib/progress-store";
-import { loadSettings, todayLocal } from "@/lib/local-store";
+import {
+  loadProgress,
+  loadUserSettings,
+  saveReview,
+  type ProgressMap,
+} from "@/lib/progress-store";
+import { todayLocal } from "@/lib/local-store";
 import { useAuth } from "@/lib/auth";
 import {
   StudioHelpDisclosure,
@@ -41,10 +46,13 @@ export default function BelajarClient() {
     if (authLoading) return;
     setPhase("loading");
     try {
-      const progress = await loadProgress(user);
+      const [progress, settings] = await Promise.all([
+        loadProgress(user),
+        loadUserSettings(user),
+      ]);
       progressRef.current = progress;
       const today = todayLocal();
-      const target = loadSettings().dailyTarget;
+      const target = settings.dailyTarget;
       setDailyTarget(target);
       const picked = selectDueCards(getAllCards(), progress, today, target);
       if (picked.length === 0) {

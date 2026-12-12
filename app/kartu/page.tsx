@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { HIRAGANA_CARDS, KATAKANA_CARDS, VOCAB_CARDS } from "@/lib/cards";
+import { loadCatalogCards } from "@/lib/catalog-store";
 import { THEME_LABELS, THEME_ORDER, type VocabTheme } from "@/data/vocab";
 import KartuTabsClient from "./KartuTabsClient";
 
 export const metadata: Metadata = {
-  title: "Daftar Kartu: Hongo Study v2",
+  title: "Daftar Kartu: Hongo Study SRS",
   description: "Hiragana, katakana, dan 100 kosakata JLPT N5 per tema. Terbuka tanpa login.",
 };
 
@@ -17,11 +17,14 @@ export default async function KartuPage({
 }: {
   searchParams: Promise<{ tema?: string }>;
 }) {
-  const { tema } = await searchParams;
+  const [{ tema }, { cards }] = await Promise.all([searchParams, loadCatalogCards()]);
+  const hiragana = cards.filter((c) => c.type === "kana" && c.script === "hiragana");
+  const katakana = cards.filter((c) => c.type === "kana" && c.script === "katakana");
+  const allVocab = cards.filter((c) => c.type === "vocab");
   const activeTheme = isTheme(tema) ? tema : null;
   const vocab = activeTheme
-    ? VOCAB_CARDS.filter((c) => c.theme === activeTheme)
-    : VOCAB_CARDS;
+    ? allVocab.filter((c) => c.theme === activeTheme)
+    : allVocab;
 
   return (
     <>
@@ -37,10 +40,10 @@ export default async function KartuPage({
 
       <div className="page-shell">
         <KartuTabsClient
-          hiragana={HIRAGANA_CARDS}
-          katakana={KATAKANA_CARDS}
+          hiragana={hiragana}
+          katakana={katakana}
           vocab={vocab}
-          totalVocabCount={VOCAB_CARDS.length}
+          totalVocabCount={allVocab.length}
           activeTheme={activeTheme}
           themeOrder={THEME_ORDER}
           themeLabels={THEME_LABELS}

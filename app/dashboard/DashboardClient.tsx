@@ -2,13 +2,16 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { loadActivity, loadProgress, type ActivityEntry, type ProgressMap } from "@/lib/progress-store";
 import {
-  loadLocalQuizHistory,
-  loadSettings,
-  saveSettings,
-  todayLocal,
-} from "@/lib/local-store";
+  loadActivity,
+  loadProgress,
+  loadQuizHistory,
+  loadUserSettings,
+  saveUserSettings,
+  type ActivityEntry,
+  type ProgressMap,
+} from "@/lib/progress-store";
+import { DEFAULT_DAILY_TARGET, todayLocal } from "@/lib/local-store";
 import {
   activitySeries,
   computeStreak,
@@ -33,18 +36,26 @@ export default function DashboardClient() {
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
   const [quizSessions, setQuizSessions] = useState(0);
   const [range, setRange] = useState<7 | 30>(7);
-  const [targetInput, setTargetInput] = useState("10");
+  const [dailyTarget, setDailyTarget] = useState(DEFAULT_DAILY_TARGET);
+  const [targetInput, setTargetInput] = useState(String(DEFAULT_DAILY_TARGET));
+  const [savingTarget, setSavingTarget] = useState(false);
   const [targetSaved, setTargetSaved] = useState(false);
 
   const load = useCallback(async () => {
     if (authLoading) return;
     setPhase("loading");
     try {
-      const [prog, act] = await Promise.all([loadProgress(user), loadActivity(user)]);
+      const [prog, act, quizHistory, settings] = await Promise.all([
+        loadProgress(user),
+        loadActivity(user),
+        loadQuizHistory(user),
+        loadUserSettings(user),
+      ]);
       setProgress(prog);
       setActivity(act);
-      setQuizSessions(loadLocalQuizHistory().length);
-      setTargetInput(String(loadSettings().dailyTarget));
+      setQuizSessions(quizHistory.length);
+      setDailyTarget(settings.dailyTarget);
+      setTargetInput(String(settings.dailyTarget));
       setPhase("ready");
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Gagal memuat progres.");
@@ -56,15 +67,23 @@ export default function DashboardClient() {
     void load();
   }, [load]);
 
-  function handleTargetSubmit(event: FormEvent) {
+  async function handleTargetSubmit(event: FormEvent) {
     event.preventDefault();
     const value = Number(targetInput);
-    if (!Number.isFinite(value)) return;
+    if (!Number.isFinite(value) || savingTarget) return;
     const clamped = Math.min(100, Math.max(1, Math.floor(value)));
-    saveSettings({ dailyTarget: clamped });
-    setTargetInput(String(clamped));
-    setTargetSaved(true);
-    showStudioToast("Target harian tersimpan.");
+    setSavingTarget(true);
+    try {
+      const saved = await saveUserSettings(user, { dailyTarget: clamped });
+      setDailyTarget(saved.dailyTarget);
+      setTargetInput(String(saved.dailyTarget));
+      setTargetSaved(true);
+      showStudioToast(
+        user ? "Target harian tersinkron ke akun." : "Target harian tersimpan.",
+      );
+    } finally {
+      setSavingTarget(false);
+    }
   }
 
   if (phase === "loading") {
@@ -113,7 +132,6 @@ export default function DashboardClient() {
   const dueToday = Object.values(progress).filter((p) => p.dueDate <= today).length;
   const totalReviews = activity.reduce((sum, e) => sum + e.count, 0);
   const todayCount = activity.find((e) => e.date === today)?.count ?? 0;
-  const dailyTarget = loadSettings().dailyTarget;
   const kanaReviewed = Object.keys(progress).filter((id) => id.startsWith("kana-")).length;
   const badges = evaluateBadges({
     kanaReviewed,
@@ -293,8 +311,8 @@ export default function DashboardClient() {
                   />
                 </div>
                 <div>
-                  <button type="submit" className="btn btn-primary">
-                    Simpan target
+                  <button type="submit" className="btn btn-primary" disabled={savingTarget}>
+                    {savingTarget ? "Menyimpan…" : "Simpan target"}
                   </button>
                 </div>
                 {targetSaved ? (
@@ -304,8 +322,9 @@ export default function DashboardClient() {
                   </p>
                 ) : null}
                 <p className="meta-note">
-                  Catatan: target harian tersimpan di perangkat ini dan belum
-                  tersinkron ke akun.
+                  {user
+                    ? "Target harian tersinkron ke akunmu dan berlaku di semua perangkat."
+                    : "Mode tamu: target harian tersimpan di perangkat ini. Masuk akun agar tersinkron."}
                 </p>
               </form>
             </div>

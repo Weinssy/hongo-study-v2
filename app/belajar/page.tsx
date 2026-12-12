@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import BelajarClient from "./BelajarClient";
 
 export const metadata: Metadata = {
-  title: "Sesi Belajar: Hongo Study v2",
+  title: "Sesi Belajar: Hongo Study SRS",
   description: "Ulangi kartu yang jatuh tempo dan nilai ingatanmu. Jadwal dihitung dengan SM-2.",
 };
 

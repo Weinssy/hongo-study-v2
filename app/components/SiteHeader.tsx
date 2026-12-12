@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth";
+import { COMPANION_URL } from "@/lib/site";
 import ThemeToggle from "./ThemeToggle";
 
 const NAV_ITEMS = [
@@ -164,7 +165,7 @@ export default function SiteHeader() {
             語
           </span>
           <span>Hongo Study</span>
-          <span className="brand-ver">v2</span>
+          <span className="brand-ver">SRS</span>
         </Link>
 
         <nav className="site-nav" aria-label="Utama">
@@ -211,6 +212,16 @@ export default function SiteHeader() {
                 </li>
               );
             })}
+            <li>
+              <a
+                href={COMPANION_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="nav-link"
+              >
+                Portal ↗
+              </a>
+            </li>
             <li className="menu-account-item">
               {loading ? (
                 <span className="account-note">Memeriksa sesi…</span>

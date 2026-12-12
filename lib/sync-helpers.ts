@@ -1,0 +1,138 @@
+// Fungsi murni untuk sinkronisasi v2.1 (tanpa dependensi browser/jaringan)
+// agar dapat diuji langsung di Node.
+
+import { THEME_ORDER, type VocabTheme } from "../data/vocab.ts";
+import type { Card, CardLevel, CardType, KanaScript } from "./cards.ts";
+import type { ActivityEntry, QuizHistoryEntry } from "./local-store.ts";
+
+const DEFAULT_TARGET = 10;
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const VALID_THEMES = new Set<string>(THEME_ORDER);
+
+export interface DbCardRow {
+  id: string;
+  type: string;
+  front: string;
+  back: string;
+  romaji: string | null;
+  example: string | null;
+  example_id: string | null;
+  script: string | null;
+  theme?: string | null;
+  level?: string | null;
+  audio_key?: string | null;
+  sort_order: number | null;
+}
+
+export interface DbQuizResultRow {
+  created_at: string;
+  mode: string;
+  total: number;
+  correct: number;
+}
+
+export function clampDailyTarget(value: unknown): number {
+  if (value === null || value === undefined || value === "") {
+    return DEFAULT_TARGET;
+  }
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n)) return DEFAULT_TARGET;
+  return Math.min(100, Math.max(1, Math.floor(n)));
+}
+
+export function aggregateReviewEvents(
+  rows: Array<{ reviewed_on?: string | null }>,
+): ActivityEntry[] {
+  const byDate = new Map<string, number>();
+  for (const row of rows) {
+    const date = row.reviewed_on;
+    if (!date || !ISO_DATE_RE.test(date)) continue;
+    byDate.set(date, (byDate.get(date) ?? 0) + 1);
+  }
+  return [...byDate.entries()]
+    .map(([date, count]) => ({ date, count }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export function mapQuizResultRows(rows: DbQuizResultRow[]): QuizHistoryEntry[] {
+  const result: QuizHistoryEntry[] = [];
+  for (const row of rows) {
+    if (!row.created_at || typeof row.mode !== "string") continue;
+    result.push({
+      at: row.created_at,
+      mode: row.mode,
+      total: Number.isFinite(row.total) ? Math.max(0, Math.floor(row.total)) : 0,
+      correct: Number.isFinite(row.correct) ? Math.max(0, Math.floor(row.correct)) : 0,
+    });
+  }
+  return result;
+}
+
+function cardLookupKey(type: string, front: string, script: string | null | undefined): string {
+  return `${type}|${script ?? ""}|${front}`;
+}
+
+function isCardType(value: string): value is CardType {
+  return value === "kana" || value === "vocab" || value === "kanji";
+}
+
+function isKanaScript(value: string | null): value is KanaScript {
+  return value === "hiragana" || value === "katakana";
+}
+
+function isCardLevel(value: string | null | undefined): value is CardLevel {
+  return value === "N5" || value === "N4";
+}
+
+function toVocabTheme(value: string | null | undefined): VocabTheme | undefined {
+  return value && VALID_THEMES.has(value) ? (value as VocabTheme) : undefined;
+}
+
+export function mapDbCardRows(rows: DbCardRow[], localCards: Card[]): Card[] {
+  const localIdByKey = new Map<string, string>();
+  for (const card of localCards) {
+    localIdByKey.set(cardLookupKey(card.type, card.front, card.script ?? null), card.id);
+  }
+
+  const mapped: Card[] = [];
+  for (const row of rows) {
+    if (!isCardType(row.type)) continue;
+    const script = isKanaScript(row.script) ? row.script : undefined;
+    const localId = localIdByKey.get(cardLookupKey(row.type, row.front, script ?? null));
+    mapped.push({
+      id: localId ?? row.id,
+      type: row.type,
+      front: row.front,
+      back: row.back,
+      romaji: row.romaji ?? "",
+      example: row.example ?? undefined,
+      exampleId: row.example_id ?? undefined,
+      script,
+      theme: toVocabTheme(row.theme),
+      level: isCardLevel(row.level) ? row.level : "N5",
+      audioKey: row.audio_key ?? null,
+      sortOrder: typeof row.sort_order === "number" ? row.sort_order : 0,
+    });
+  }
+  return mapped.sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
+/**
+ * Memakai katalog dari Supabase hanya bila terisi dan kartu kosakata sudah
+ * memiliki kolom `theme` (pasca-migrasi 0003 + seed). Jika DB kosong atau
+ * masih skema pra-0003, jatuh dengan aman ke katalog lokal.
+ */
+export function mergeCatalogWithFallback(
+  dbCards: Card[] | null,
+  localCards: Card[],
+): { cards: Card[]; source: "supabase" | "local" } {
+  if (!dbCards || dbCards.length === 0) {
+    return { cards: localCards, source: "local" };
+  }
+  const dbVocab = dbCards.filter((c) => c.type === "vocab");
+  const hasAnyThemedVocab = dbVocab.length > 0 && dbVocab.every((c) => Boolean(c.theme));
+  if (!hasAnyThemedVocab) {
+    return { cards: localCards, source: "local" };
+  }
+  return { cards: dbCards, source: "supabase" };
+}

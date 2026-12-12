@@ -4,16 +4,12 @@
 // Pemetaan kartu lokal <-> baris tabel `cards` memakai kunci unik skema
 // 0001: (type, front, script). Untuk kosakata script bernilai NULL.
 //
-// Catatan jujur untuk peninjau:
-// - review_events dan quiz_results baru ada setelah migrasi 0002 (Fase 4)
-//   dijalankan Wein. Penulisan ke dua tabel itu best-effort: error ditelan
-//   supaya Fase 2 dan 3 tetap berfungsi sebelum 0002 dijalankan.
-// - Log aktivitas lokal tetap ditulis juga untuk pengguna login, dan
-//   loadActivity menggabungkan dua sumber dengan mengambil nilai terbesar
-//   per tanggal. Ini heuristik: kedua sumber menghitung ulangan yang sama,
-//   jadi mengambil max menghindari hitung ganda sambil tetap menangkap
-//   ulangan dari perangkat lain. Bukan angka eksak bila dua perangkat
-//   dipakai di hari yang sama sebelum sinkron.
+// Sinkronisasi v2.1:
+// - Pengguna login membaca & menulis progres, review_events (dengan tanggal
+//   lokal `reviewed_on`), quiz_results, dan profiles.daily_goal langsung ke
+//   Supabase tanpa mencampurkan heuristik localStorage.
+// - Bila tabel/kolom baru belum dimigrasi (0002/0003 belum dijalankan),
+//   setiap fungsi jatuh dengan aman ke penyimpanan lokal agar sesi tetap jalan.
 
 import type { User } from "@supabase/supabase-js";
 import { getAllCards, type Card } from "./cards";
@@ -24,13 +20,23 @@ import {
   addLocalQuizResult,
   loadLocalActivity,
   loadLocalProgress,
+  loadLocalQuizHistory,
+  loadSettings,
   saveLocalProgress,
+  saveSettings,
   todayLocal,
   type ActivityEntry,
   type CardProgress,
   type ProgressMap,
   type QuizHistoryEntry,
+  type UserSettings,
 } from "./local-store";
+import {
+  aggregateReviewEvents,
+  clampDailyTarget,
+  mapQuizResultRows,
+  type DbQuizResultRow,
+} from "./sync-helpers";
 
 function dbKey(type: string, front: string, script: string | null): string {
   return `${type}|${script ?? ""}|${front}`;
@@ -118,6 +124,7 @@ export async function saveReview(
   result: SrsResult,
   quality: number,
 ): Promise<void> {
+  const today = todayLocal();
   const entry: CardProgress = {
     ease: result.ease,
     intervalDays: result.intervalDays,
@@ -127,11 +134,9 @@ export async function saveReview(
     updatedAt: new Date().toISOString(),
   };
 
-  // Aktivitas lokal selalu dicatat (dasar streak cadangan, lihat catatan di atas).
-  addLocalActivity(todayLocal(), 1);
-
   const client = getSupabaseClient();
   if (!user || !client) {
+    addLocalActivity(today, 1);
     const map = loadLocalProgress();
     map[card.id] = entry;
     saveLocalProgress(map);
@@ -141,12 +146,10 @@ export async function saveReview(
   const maps = await getDbCardMaps();
   const dbId = maps?.localToDb.get(card.id);
   if (!dbId) {
-    // Kartu belum ada di tabel cards (seed belum dijalankan): simpan lokal
-    // agar ulangan pengguna tidak hilang, dan tandai lewat error yang jelas
-    // di konsol. Ini jalan pintas yang disengaja, dicatat di laporan Fase 2.
     console.warn(
       `Kartu ${card.id} tidak ditemukan di tabel cards Supabase; progres disimpan lokal. Jalankan supabase/seed.sql.`,
     );
+    addLocalActivity(today, 1);
     const map = loadLocalProgress();
     map[card.id] = entry;
     saveLocalProgress(map);
@@ -168,11 +171,13 @@ export async function saveReview(
   );
   if (error) throw new Error(`Gagal menyimpan progres ke Supabase: ${error.message}`);
 
-  // Best-effort: log peristiwa ulangan untuk dashboard (tabel dari migrasi 0002).
-  await client
+  // Catat peristiwa ulangan dengan tanggal lokal perangkat agar streak akurat lintas zona waktu.
+  const { error: eventErr } = await client
     .from("review_events")
-    .insert({ user_id: user.id, card_id: dbId, grade: quality })
-    .then(undefined, () => undefined);
+    .insert({ user_id: user.id, card_id: dbId, grade: quality, reviewed_on: today });
+  if (eventErr) {
+    addLocalActivity(today, 1);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -180,42 +185,96 @@ export async function saveReview(
 // ---------------------------------------------------------------------------
 
 export async function loadActivity(user: User | null): Promise<ActivityEntry[]> {
-  const local = loadLocalActivity();
   const client = getSupabaseClient();
-  if (!user || !client) return local;
+  if (!user || !client) return loadLocalActivity();
 
   const { data, error } = await client
     .from("review_events")
     .select("reviewed_on")
     .eq("user_id", user.id)
     .limit(5000);
-  if (error || !data) return local; // tabel belum ada (0002 belum jalan) atau gagal: pakai lokal
+  if (error || !data) return loadLocalActivity();
 
-  const byDate = new Map<string, number>();
-  for (const row of data as Array<{ reviewed_on: string }>) {
-    byDate.set(row.reviewed_on, (byDate.get(row.reviewed_on) ?? 0) + 1);
-  }
-  for (const entry of local) {
-    byDate.set(entry.date, Math.max(byDate.get(entry.date) ?? 0, entry.count));
-  }
-  return [...byDate.entries()]
-    .map(([date, count]) => ({ date, count }))
-    .sort((a, b) => a.date.localeCompare(b.date));
+  return aggregateReviewEvents(data as Array<{ reviewed_on?: string | null }>);
 }
 
 // ---------------------------------------------------------------------------
-// Hasil kuis
+// Hasil & riwayat kuis
 // ---------------------------------------------------------------------------
+
+export async function loadQuizHistory(
+  user: User | null,
+  limit = 50,
+): Promise<QuizHistoryEntry[]> {
+  const client = getSupabaseClient();
+  if (!user || !client) {
+    return loadLocalQuizHistory().slice(-limit).reverse();
+  }
+
+  const { data, error } = await client
+    .from("quiz_results")
+    .select("created_at, mode, total, correct")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error || !data) {
+    return loadLocalQuizHistory().slice(-limit).reverse();
+  }
+  return mapQuizResultRows(data as DbQuizResultRow[]);
+}
 
 export async function saveQuizResult(user: User | null, entry: QuizHistoryEntry): Promise<void> {
-  addLocalQuizResult(entry);
   const client = getSupabaseClient();
-  if (!user || !client) return;
-  // Best-effort: tabel quiz_results datang dari migrasi 0002.
-  await client
+  if (!user || !client) {
+    addLocalQuizResult(entry);
+    return;
+  }
+
+  const { error } = await client
     .from("quiz_results")
-    .insert({ user_id: user.id, mode: entry.mode, total: entry.total, correct: entry.correct })
-    .then(undefined, () => undefined);
+    .insert({ user_id: user.id, mode: entry.mode, total: entry.total, correct: entry.correct });
+  if (error) {
+    addLocalQuizResult(entry);
+  }
 }
 
-export type { CardProgress, ProgressMap, ActivityEntry, QuizHistoryEntry };
+// ---------------------------------------------------------------------------
+// Pengaturan pengguna (target harian tersinkron ke profiles.daily_goal)
+// ---------------------------------------------------------------------------
+
+export async function loadUserSettings(user: User | null): Promise<UserSettings> {
+  const client = getSupabaseClient();
+  if (!user || !client) return loadSettings();
+
+  const { data, error } = await client
+    .from("profiles")
+    .select("daily_goal")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error || !data) return loadSettings();
+  return { dailyTarget: clampDailyTarget((data as { daily_goal?: number | null }).daily_goal) };
+}
+
+export async function saveUserSettings(
+  user: User | null,
+  settings: UserSettings,
+): Promise<UserSettings> {
+  const normalized: UserSettings = { dailyTarget: clampDailyTarget(settings.dailyTarget) };
+  const client = getSupabaseClient();
+  if (!user || !client) {
+    saveSettings(normalized);
+    return normalized;
+  }
+
+  const { error } = await client
+    .from("profiles")
+    .upsert({ id: user.id, daily_goal: normalized.dailyTarget }, { onConflict: "id" });
+  if (error) {
+    saveSettings(normalized);
+  }
+  return normalized;
+}
+
+export type { CardProgress, ProgressMap, ActivityEntry, QuizHistoryEntry, UserSettings };

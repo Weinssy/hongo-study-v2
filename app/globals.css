@@ -1244,6 +1244,35 @@ a:hover {
   max-inline-size: 500px;
 }
 
+.oauth-section {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.btn-oauth {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block: 1.25rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  block-size: 1px;
+  background: var(--border);
+}
+
 .stack-form {
   display: grid;
   gap: 1.15rem;
