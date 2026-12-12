@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { getAllCards, type Card } from "@/lib/cards";
+import { KANA_GROUP_LABELS, KANA_GROUP_ORDER, type KanaGroup } from "@/data/kana";
 import { THEME_LABELS, THEME_ORDER, type VocabTheme } from "@/data/vocab";
+import { stopJapaneseAudio } from "@/lib/audio";
+import AudioButton from "@/app/components/AudioButton";
 import {
   buildMultipleChoice,
   buildRomajiQuestion,
@@ -49,6 +52,7 @@ export default function KuisClient() {
   const { user, loading: authLoading } = useAuth();
   const [phase, setPhase] = useState<Phase>("setup");
   const [mode, setMode] = useState<QuizMode>("campuran");
+  const [kanaGroup, setKanaGroup] = useState<"" | KanaGroup>("");
   const [theme, setTheme] = useState<string>("");
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [index, setIndex] = useState(0);
@@ -58,6 +62,7 @@ export default function KuisClient() {
   const [history, setHistory] = useState<QuizHistoryEntry[]>([]);
   const [startError, setStartError] = useState<string | null>(null);
   const savedRef = useRef(false);
+  const cardByIdRef = useRef<Map<string, Card>>(new Map());
 
   useEffect(() => {
     if (authLoading) return;
@@ -73,8 +78,12 @@ export default function KuisClient() {
   async function startQuiz() {
     setStartError(null);
     const all = getAllCards();
+    cardByIdRef.current = new Map(all.map((c) => [c.id, c]));
     let cards = all;
-    if (mode === "kana") cards = all.filter((c) => c.type === "kana");
+    if (mode === "kana") {
+      cards = all.filter((c) => c.type === "kana");
+      if (kanaGroup) cards = cards.filter((c) => c.kanaGroup === kanaGroup);
+    }
     if (mode === "kosakata") cards = all.filter((c) => c.type === "vocab");
     if (mode !== "kana" && theme) {
       const t = theme as VocabTheme;
@@ -148,6 +157,7 @@ export default function KuisClient() {
   }
 
   async function nextQuestion() {
+    stopJapaneseAudio();
     if (index + 1 >= questions.length) {
       setPhase("done");
       showStudioToast(`Skor akhir: ${correctCount}/${questions.length}`);
@@ -155,6 +165,7 @@ export default function KuisClient() {
         savedRef.current = true;
         const label =
           MODE_LABELS[mode] +
+          (mode === "kana" && kanaGroup ? `, ${KANA_GROUP_LABELS[kanaGroup]}` : "") +
           (theme && mode !== "kana" ? `, tema ${THEME_LABELS[theme as VocabTheme]}` : "");
         await saveQuizResult(user, {
           at: new Date().toISOString(),
@@ -307,6 +318,29 @@ export default function KuisClient() {
                   <span aria-hidden="true">{feedback.correct ? "✓" : "✕"}</span>
                   <span>{feedback.text}</span>
                 </p>
+                {(() => {
+                  const answeredCard = cardByIdRef.current.get(current.cardId);
+                  if (!answeredCard) return null;
+                  return (
+                    <div className="audio-row" style={{ justifyContent: "flex-start" }}>
+                      <AudioButton
+                        text={answeredCard.reading ?? answeredCard.front}
+                        audioKey={answeredCard.audioKey}
+                        label="Dengar pelafalan"
+                        ariaLabel={`Dengar pelafalan ${answeredCard.front}`}
+                        compact
+                      />
+                      {answeredCard.example ? (
+                        <AudioButton
+                          text={answeredCard.example}
+                          label="Dengar contoh"
+                          ariaLabel={`Dengar contoh kalimat ${answeredCard.example}`}
+                          compact
+                        />
+                      ) : null}
+                    </div>
+                  );
+                })()}
                 <div>
                   <button
                     type="button"
@@ -360,7 +394,23 @@ export default function KuisClient() {
           </div>
         </fieldset>
 
-        {mode !== "kana" ? (
+        {mode === "kana" ? (
+          <div className="field">
+            <label htmlFor="quiz-kana-group">Kelompok kana</label>
+            <select
+              id="quiz-kana-group"
+              value={kanaGroup}
+              onChange={(e) => setKanaGroup(e.target.value as "" | KanaGroup)}
+            >
+              <option value="">Semua kana (dasar, dakuten, youon)</option>
+              {KANA_GROUP_ORDER.map((g) => (
+                <option key={g} value={g}>
+                  {KANA_GROUP_LABELS[g]}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
           <div className="field">
             <label htmlFor="quiz-theme">Tema kosakata</label>
             <select
@@ -376,7 +426,7 @@ export default function KuisClient() {
               ))}
             </select>
           </div>
-        ) : null}
+        )}
 
         {startError ? (
           <p className="form-error" role="alert">

@@ -5,7 +5,8 @@ import KartuTabsClient from "./KartuTabsClient";
 
 export const metadata: Metadata = {
   title: "Daftar Kartu: Hongo Study SRS",
-  description: "Hiragana, katakana, dan 100 kosakata JLPT N5 per tema. Terbuka tanpa login.",
+  description:
+    "104 hiragana, 104 katakana, dan 100 kosakata JLPT N5 lengkap dengan audio pelafalan. Terbuka tanpa login.",
 };
 
 function isTheme(value: string | undefined): value is VocabTheme {
@@ -32,8 +33,8 @@ export default async function KartuPage({
         <div className="workspace-aura-inner">
           <h1>Daftar Kartu</h1>
           <p className="page-lead">
-            Mode tamu: semua kartu terbuka tanpa login. Saring kosakata menurut
-            tema atau cari langsung berdasarkan kana, kanji, romaji, dan arti.
+            Mode tamu: semua {cards.length} kartu terbuka tanpa login dan dilengkapi
+            audio pelafalan. Saring kana per kelompok atau kosakata menurut tema.
           </p>
         </div>
       </section>

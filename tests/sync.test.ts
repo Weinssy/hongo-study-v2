@@ -105,6 +105,24 @@ eq(clampDailyTarget(Number.NaN), 10, "NaN jatuh ke default 10");
   const zeroRes = mergeCatalogWithFallback([], localCards);
   eq(zeroRes.source, "local", "db kosong jatuh ke katalog lokal");
 
+  const partialRes = mergeCatalogWithFallback(
+    [
+      {
+        id: "vocab-1",
+        type: "vocab" as const,
+        front: "みず",
+        back: "air",
+        romaji: "mizu",
+        theme: "makanan" as const,
+        level: "N5" as const,
+        audioKey: null,
+        sortOrder: 0,
+      },
+    ],
+    localCards,
+  );
+  eq(partialRes.source, "local", "DB yang belum di-seed lengkap jatuh aman ke katalog lokal");
+
   // 2. DB pra-0003 (vocab tanpa theme) -> fallback lokal agar filter tema tidak rusak
   const pre0003 = mapDbCardRows(
     [

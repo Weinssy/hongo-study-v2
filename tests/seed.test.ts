@@ -56,6 +56,7 @@ ok(
   `seed.sql harus punya ${expectedTotal} update backfill, dapat ${updateMatches.length}`,
 );
 ok(/insert into public\.cards \(type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order\)/i.test(seedSql), "insert seed harus menyertakan theme, level, audio_key");
+ok(/\.mp3'/i.test(seedSql), "seed.sql harus mengisi audio_key (.mp3) pada v2.2");
 ok(!/set\s+id\s*=/i.test(seedSql), "seed.sql tidak boleh mengubah cards.id");
 
 // Pastikan seluruh tema kosakata muncul di seed.sql

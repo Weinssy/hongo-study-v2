@@ -74,13 +74,19 @@ eq(
 // --- evaluateBadges ---
 {
   const none = evaluateBadges({ kanaReviewed: 0, streak: 0, totalReviews: 0, quizSessions: 0 });
-  eq(none.length, 4, "ada empat lencana");
+  eq(none.length, 5, "ada lima lencana");
   ok(none.every((b) => !b.earned), "pengguna baru belum meraih lencana apa pun");
 
   const kana = evaluateBadges({ kanaReviewed: 92, streak: 0, totalReviews: 92, quizSessions: 0 });
   ok(kana.find((b) => b.id === "kana-tuntas")?.earned, "92 kana dinilai meraih Kana Tuntas");
+  ok(!kana.find((b) => b.id === "kana-lengkap")?.earned, "92 kana belum meraih Kana Lengkap");
   const kana91 = evaluateBadges({ kanaReviewed: 91, streak: 0, totalReviews: 91, quizSessions: 0 });
   ok(!kana91.find((b) => b.id === "kana-tuntas")?.earned, "91 kana belum meraih Kana Tuntas");
+
+  const kanaFull = evaluateBadges({ kanaReviewed: 208, streak: 0, totalReviews: 208, quizSessions: 0 });
+  ok(kanaFull.find((b) => b.id === "kana-lengkap")?.earned, "208 kana dinilai meraih Kana Lengkap");
+  const kana207 = evaluateBadges({ kanaReviewed: 207, streak: 0, totalReviews: 207, quizSessions: 0 });
+  ok(!kana207.find((b) => b.id === "kana-lengkap")?.earned, "207 kana belum meraih Kana Lengkap");
 
   const streak = evaluateBadges({ kanaReviewed: 0, streak: 7, totalReviews: 10, quizSessions: 0 });
   ok(streak.find((b) => b.id === "streak-7")?.earned, "streak 7 meraih lencana streak");

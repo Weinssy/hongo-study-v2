@@ -1,19 +1,14 @@
 // Generator supabase/seed.sql dari dataset lokal (data/kana.ts, data/vocab.ts).
 // Jalankan: node scripts/generate-seed.ts
 // File hasil generate ini dijalankan di SQL Editor Supabase SETELAH migrasi
-// 0001_init.sql, 0002_fase3_4.sql, dan 0003_v2_1_sync_and_schema.sql.
+// 0001_init.sql, 0002_fase3_4.sql, 0003_v2_1_sync_and_schema.sql, dan 0004_grant_api_roles.sql.
 // Jangan edit seed.sql dengan tangan; ubah dataset lalu jalankan ulang generator ini.
-//
-// Kenapa INSERT ... WHERE NOT EXISTS diikuti UPDATE (bukan ON CONFLICT):
-// - Constraint unik 0001 adalah (type, front, script) dan script bernilai NULL
-//   untuk kosakata. Postgres memperlakukan NULL tidak pernah sama pada ON CONFLICT.
-// - Pasangan INSERT WHERE NOT EXISTS + UPDATE dengan pencocokan eksplisit
-//   `script is null` membuat seed idempoten sekaligus mem-backfill kolom theme
-//   dan level pada kartu lama TANPA mengubah UUID `cards.id`.
 
 import { writeFileSync } from "node:fs";
+import { AUDIO_MANIFEST } from "../data/audio-manifest.ts";
 import { HIRAGANA, KATAKANA } from "../data/kana.ts";
 import { VOCAB_N5 } from "../data/vocab.ts";
+import { resolveAudioFile } from "../lib/audio-helpers.ts";
 
 function sqlText(value: string | null): string {
   if (value === null) return "null";
@@ -42,27 +37,51 @@ function upsertStatements(
     "insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)",
     `select ${sqlText(type)}, ${sqlText(front)}, ${sqlText(back)}, ${sqlText(romaji)}, ${sqlText(example)}, ${sqlText(exampleId)}, ${sqlText(script)}, ${sqlText(theme)}, ${sqlText(level)}, ${sqlText(audioKey)}, ${sortOrder}`,
     `where not exists (select 1 from public.cards c where c.type = ${sqlText(type)} and c.front = ${sqlText(front)} and ${guardScript});`,
-    `update public.cards set back = ${sqlText(back)}, romaji = ${sqlText(romaji)}, example = ${sqlText(example)}, example_id = ${sqlText(exampleId)}, theme = ${sqlText(theme)}, level = ${sqlText(level)}, audio_key = coalesce(audio_key, ${sqlText(audioKey)}), sort_order = ${sortOrder}`,
+    `update public.cards set back = ${sqlText(back)}, romaji = ${sqlText(romaji)}, example = ${sqlText(example)}, example_id = ${sqlText(exampleId)}, theme = ${sqlText(theme)}, level = ${sqlText(level)}, audio_key = coalesce(${sqlText(audioKey)}, audio_key), sort_order = ${sortOrder}`,
     `where type = ${sqlText(type)} and front = ${sqlText(front)} and ${matchScript};`,
   ].join("\n");
 }
 
 const lines: string[] = [
   "-- Hongo Study SRS: seed katalog kartu (dihasilkan oleh scripts/generate-seed.ts)",
-  "-- Jalankan di Supabase SQL Editor SETELAH 0001_init.sql, 0002_fase3_4.sql, dan 0003_v2_1_sync_and_schema.sql.",
+  "-- Jalankan di Supabase SQL Editor SETELAH 0001..0004.",
   "-- Aman dijalankan berulang: insert dijaga where not exists, update hanya mem-backfill metadata tanpa mengubah cards.id.",
-  "-- Isi: 46 hiragana + 46 katakana + 100 kosakata JLPT N5 = 192 kartu.",
+  `-- Isi: ${HIRAGANA.length} hiragana + ${KATAKANA.length} katakana + ${VOCAB_N5.length} kosakata JLPT N5 = ${HIRAGANA.length + KATAKANA.length + VOCAB_N5.length} kartu.`,
   "",
 ];
 
 HIRAGANA.forEach((k, i) => {
   lines.push(
-    upsertStatements("kana", k.char, k.romaji, k.romaji, null, null, "hiragana", null, "N5", null, i),
+    upsertStatements(
+      "kana",
+      k.char,
+      k.romaji,
+      k.romaji,
+      null,
+      null,
+      "hiragana",
+      null,
+      "N5",
+      resolveAudioFile(k.char, AUDIO_MANIFEST),
+      i,
+    ),
   );
 });
 KATAKANA.forEach((k, i) => {
   lines.push(
-    upsertStatements("kana", k.char, k.romaji, k.romaji, null, null, "katakana", null, "N5", null, i),
+    upsertStatements(
+      "kana",
+      k.char,
+      k.romaji,
+      k.romaji,
+      null,
+      null,
+      "katakana",
+      null,
+      "N5",
+      resolveAudioFile(k.char, AUDIO_MANIFEST),
+      i,
+    ),
   );
 });
 VOCAB_N5.forEach((v, i) => {
@@ -77,7 +96,7 @@ VOCAB_N5.forEach((v, i) => {
       null,
       v.theme,
       "N5",
-      null,
+      resolveAudioFile(v.reading, AUDIO_MANIFEST),
       i,
     ),
   );

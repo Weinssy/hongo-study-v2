@@ -89,28 +89,30 @@ function toVocabTheme(value: string | null | undefined): VocabTheme | undefined 
 }
 
 export function mapDbCardRows(rows: DbCardRow[], localCards: Card[]): Card[] {
-  const localIdByKey = new Map<string, string>();
+  const localByKey = new Map<string, Card>();
   for (const card of localCards) {
-    localIdByKey.set(cardLookupKey(card.type, card.front, card.script ?? null), card.id);
+    localByKey.set(cardLookupKey(card.type, card.front, card.script ?? null), card);
   }
 
   const mapped: Card[] = [];
   for (const row of rows) {
     if (!isCardType(row.type)) continue;
     const script = isKanaScript(row.script) ? row.script : undefined;
-    const localId = localIdByKey.get(cardLookupKey(row.type, row.front, script ?? null));
+    const localCard = localByKey.get(cardLookupKey(row.type, row.front, script ?? null));
     mapped.push({
-      id: localId ?? row.id,
+      id: localCard?.id ?? row.id,
       type: row.type,
       front: row.front,
       back: row.back,
       romaji: row.romaji ?? "",
+      reading: localCard?.reading,
       example: row.example ?? undefined,
       exampleId: row.example_id ?? undefined,
       script,
+      kanaGroup: localCard?.kanaGroup,
       theme: toVocabTheme(row.theme),
       level: isCardLevel(row.level) ? row.level : "N5",
-      audioKey: row.audio_key ?? null,
+      audioKey: row.audio_key ?? localCard?.audioKey ?? null,
       sortOrder: typeof row.sort_order === "number" ? row.sort_order : 0,
     });
   }
@@ -126,7 +128,7 @@ export function mergeCatalogWithFallback(
   dbCards: Card[] | null,
   localCards: Card[],
 ): { cards: Card[]; source: "supabase" | "local" } {
-  if (!dbCards || dbCards.length === 0) {
+  if (!dbCards || dbCards.length < localCards.length) {
     return { cards: localCards, source: "local" };
   }
   const dbVocab = dbCards.filter((c) => c.type === "vocab");

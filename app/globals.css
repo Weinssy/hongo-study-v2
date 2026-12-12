@@ -1670,6 +1670,7 @@ a:hover {
 }
 
 .kana-cell {
+  position: relative;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
@@ -1677,6 +1678,40 @@ a:hover {
   text-align: center;
   display: grid;
   gap: 0.2rem;
+}
+
+.kana-cell-btn {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  min-block-size: 84px;
+  align-content: center;
+  justify-items: center;
+  transition: border-color 160ms var(--ease-studio), background-color 160ms var(--ease-studio), transform 140ms var(--ease-studio);
+}
+
+.kana-cell-btn:hover {
+  border-color: var(--indigo);
+  background: var(--bg-subtle);
+  transform: translateY(-1px);
+}
+
+.kana-cell-btn.is-playing {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.kana-cell-speaker {
+  position: absolute;
+  inset-block-start: 0.35rem;
+  inset-inline-end: 0.35rem;
+  color: var(--muted);
+  opacity: 0.72;
+}
+
+.kana-cell-btn.is-playing .kana-cell-speaker {
+  color: var(--accent);
+  opacity: 1;
 }
 
 .kana-cell .char {
@@ -1689,6 +1724,56 @@ a:hover {
 .kana-cell .romaji {
   font-size: var(--text-sm);
   color: var(--muted);
+}
+
+.audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 40px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 160ms var(--ease-studio), background-color 160ms var(--ease-studio), color 160ms var(--ease-studio);
+}
+
+.audio-btn:hover {
+  border-color: var(--indigo);
+  background: var(--bg-subtle);
+}
+
+.audio-btn.is-playing {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.audio-btn-compact {
+  min-block-size: 36px;
+  padding: 0.25rem 0.65rem;
+}
+
+.audio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-block-start: 0.45rem;
+}
+
+.vocab-example-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
 }
 
 .vocab-list {
@@ -2135,6 +2220,8 @@ a:hover {
   .grade-btn,
   .quiz-choice,
   .flashcard-card,
+  .kana-cell-btn,
+  .audio-btn,
   .progress-fill,
   .studio-toast,
   .site-header,

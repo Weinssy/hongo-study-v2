@@ -20,6 +20,8 @@ import {
 } from "@/lib/progress-store";
 import { todayLocal } from "@/lib/local-store";
 import { useAuth } from "@/lib/auth";
+import { stopJapaneseAudio } from "@/lib/audio";
+import AudioButton from "@/app/components/AudioButton";
 import {
   StudioHelpDisclosure,
   StudioProgress,
@@ -79,6 +81,12 @@ export default function BelajarClient() {
     void startSession();
   }, [startSession]);
 
+  useEffect(() => {
+    return () => {
+      stopJapaneseAudio();
+    };
+  }, []);
+
   const current: Card | undefined = queue[index];
 
   const intervalPreview = useMemo(() => {
@@ -101,6 +109,7 @@ export default function BelajarClient() {
   async function handleGrade(grade: GradeName) {
     if (!current || savingRef.current) return;
     savingRef.current = true;
+    stopJapaneseAudio();
     try {
       const today = todayLocal();
       const state = progressRef.current[current.id] ?? newCardState();
@@ -278,9 +287,13 @@ export default function BelajarClient() {
             >
               <span className="flashcard-kind">
                 {current.type === "kana"
-                  ? current.script === "hiragana"
-                    ? "Hiragana"
-                    : "Katakana"
+                  ? `${current.script === "hiragana" ? "Hiragana" : "Katakana"}${
+                      current.kanaGroup === "dakuten"
+                        ? " · Dakuten"
+                        : current.kanaGroup === "youon"
+                          ? " · Youon"
+                          : " · Dasar"
+                    }`
                   : "Kosakata N5"}
               </span>
 
@@ -290,10 +303,31 @@ export default function BelajarClient() {
 
               {flipped ? (
                 <div className="flashcard-back" aria-live="polite">
-                  <span className="flashcard-romaji">{current.romaji}</span>
+                  <span className="flashcard-romaji">
+                    {current.type === "vocab" && current.reading && current.reading !== current.front
+                      ? `${current.reading} · ${current.romaji}`
+                      : current.romaji}
+                  </span>
                   {current.type === "vocab" ? (
                     <span className="flashcard-meaning">{current.back}</span>
                   ) : null}
+                  <div className="audio-row">
+                    <AudioButton
+                      text={current.reading ?? current.front}
+                      audioKey={current.audioKey}
+                      label="Dengar pelafalan"
+                      ariaLabel={`Dengar pelafalan ${current.front} (${current.romaji})`}
+                      compact
+                    />
+                    {current.example ? (
+                      <AudioButton
+                        text={current.example}
+                        label="Dengar contoh"
+                        ariaLabel={`Dengar contoh kalimat ${current.example}`}
+                        compact
+                      />
+                    ) : null}
+                  </div>
                   {current.example ? (
                     <span className="flashcard-example">
                       <span lang="ja">{current.example}</span> ({current.exampleId})

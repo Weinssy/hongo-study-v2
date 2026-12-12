@@ -108,8 +108,14 @@ export function evaluateBadges(input: BadgeInput): BadgeStatus[] {
     {
       id: "kana-tuntas",
       label: "Kana Tuntas",
-      description: "Menilai semua 92 kartu kana (46 hiragana + 46 katakana) minimal satu kali.",
+      description: "Menilai minimal 92 kartu kana dasar (46 hiragana + 46 katakana) satu kali.",
       earned: input.kanaReviewed >= 92,
+    },
+    {
+      id: "kana-lengkap",
+      label: "Kana Lengkap",
+      description: "Menilai seluruh 208 kartu kana (dasar, dakuten/handakuten, dan youon).",
+      earned: input.kanaReviewed >= 208,
     },
     {
       id: "streak-7",

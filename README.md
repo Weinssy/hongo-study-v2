@@ -7,13 +7,13 @@ Platform web latihan hafalan bahasa Jepang berbasis pengulangan terjadwal (SM-2)
 - Repo: https://github.com/Weinssy/hongo-study-v2
 - Peta jalan ekosistem: [docs/ROADMAP.md](docs/ROADMAP.md)
 
-## Status: v2.1 siap rilis produksi
+## Status: v2.2 siap rilis (Audio & Kana Lengkap)
 
 | Tahap | Isi | Keadaan |
 | --- | --- | --- |
-| Fase 1 | Fondasi Next.js, dataset kana + kosakata, skema Supabase, mode tamu | Live di Vercel |
-| Fase 2–5 | Akun Supabase, mesin SRS SM-2, tema kosakata, kuis adaptif, dashboard, redesign Editorial Studio Kyoto | Selesai di lokal |
-| **v2.1** | Migrasi `0003` (tema/level/audio_key/siap-kanji + `profiles.daily_goal`), penutupan 4 celah sinkronisasi, Google OAuth + fallback email/sandi, rebrand **Hongo Study SRS** & tautan pendamping | Selesai di lokal, siap push + migrasi produksi |
+| Fase 1–5 | Fondasi Next.js, akun Supabase, SM-2, tema, kuis adaptif, dashboard, redesign Editorial Studio Kyoto | Live di Vercel |
+| v2.1 | Migrasi `0003` & `0004`, penutupan 4 celah sinkronisasi, Google OAuth + fallback email/sandi, rebrand **Hongo Study SRS** & tautan pendamping | Live di Vercel |
+| **v2.2** | **208 kana lengkap** (46 dasar + 25 dakuten/handakuten + 33 youon per aksara), **298 klip audio MP3 neural** (+ fallback Web Speech API), lencana ke-5 **Kana Lengkap**, & `seed.sql` 308 kartu dengan `audio_key` | Selesai di lokal, menunggu seed & deploy |
 
 Rencana tertulis tiap tahap ada di `docs/superpowers/plans/`.
 
@@ -34,7 +34,7 @@ Mode tamu berjalan penuh tanpa akun dan tanpa env Supabase: progres tersimpan di
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # 7 berkas tes logika murni (data, SM-2, kuis, statistik, seed, sinkronisasi, OAuth)
+npm test           # 8 berkas tes logika murni (data, SM-2, kuis, statistik, seed, sinkronisasi, OAuth, audio)
 npx tsc --noEmit   # cek tipe TypeScript
 npm run build      # build produksi; lolos juga tanpa .env.local
 ```
@@ -49,7 +49,7 @@ Jalankan file SQL berikut di SQL Editor Supabase secara berurutan:
 2. `supabase/migrations/0002_fase3_4.sql` (tabel `review_events` dan `quiz_results` + RLS)
 3. `supabase/migrations/0003_v2_1_sync_and_schema.sql` (kolom `cards.theme`, `cards.level`, `cards.audio_key` nullable, dukungan tipe `'kanji'`, `profiles.daily_goal`, dan `handle_new_user` untuk metadata Google OAuth)
 4. `supabase/migrations/0004_grant_api_roles.sql` (izin `GRANT` eksplisit role `anon`/`authenticated` untuk Data API agar project Supabase baru tidak mengembalikan error `42501`)
-5. `supabase/seed.sql` (192 kartu + backfill `theme` & `level` secara idempoten tanpa mengubah UUID `cards.id`)
+5. `supabase/seed.sql` (308 kartu + backfill `theme`, `level`, & `audio_key` secara idempoten tanpa mengubah UUID `cards.id`)
 
 `supabase/seed.sql` dihasilkan oleh `node scripts/generate-seed.ts` dari `data/`; jangan edit `seed.sql` dengan tangan.
 
@@ -85,7 +85,6 @@ DATA.md               sumber & lisensi dataset
 
 ## Cakupan konten berikutnya (lihat `docs/ROADMAP.md`)
 
-- **v2.2**: Audio pelafalan neural MP3 + kana dakuten/handakuten/youon
 - **v2.3**: Dek Kanji N5 (~100 kanji dari audit dataset)
 - **v2.4**: Ekspansi kosakata N5 & dek N4 + filter level JLPT
 

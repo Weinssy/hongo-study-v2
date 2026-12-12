@@ -78,10 +78,11 @@ export default function TentangPage() {
           <section className="article-section">
             <h2>Cakupan materi saat ini &amp; tahap berikutnya</h2>
             <p>
-              Saat ini {SITE_NAME} mencakup 46 hiragana dasar, 46 katakana
-              dasar, dan 100 kosakata JLPT N5 bertema. Pada pembaruan berikutnya
-              secara bertahap akan ditambahkan audio pelafalan neural, kana
-              dakuten/youon, dek Kanji N5, serta perluasan kosakata hingga N4 —
+              Saat ini {SITE_NAME} mencakup 104 hiragana (46 dasar gojuuon, 25
+              dakuten/handakuten, 33 youon), 104 katakana, dan 100 kosakata JLPT
+              N5 bertema lengkap dengan audio pelafalan neural (fallback suara
+              perangkat). Pada pembaruan berikutnya secara bertahap akan
+              ditambahkan dek Kanji N5 serta perluasan kosakata hingga N4 —
               sementara materi tata bahasa panjang, roleplay, dan lab 3D tetap
               hidup di portal pendamping{" "}
               <a href={COMPANION_URL} target="_blank" rel="noopener noreferrer">

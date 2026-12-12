@@ -5,6 +5,7 @@ import HomeSpecimenCard from "./components/HomeSpecimenCard";
 
 export default function HomePage() {
   const sampleCards = [HIRAGANA_CARDS[0], KATAKANA_CARDS[0], VOCAB_CARDS[0]].filter(Boolean);
+  const totalCards = HIRAGANA_CARDS.length + KATAKANA_CARDS.length + VOCAB_CARDS.length;
 
   return (
     <>
@@ -13,15 +14,16 @@ export default function HomePage() {
           <div className="home-opening-copy aura-copy">
             <h1>Belajar huruf dan kosakata Jepang sampai hafal.</h1>
             <p className="home-opening-lead">
-              Empat puluh enam hiragana, 46 katakana, dan 100 kosakata JLPT N5
-              dengan jadwal ulangan SM-2 agar kamu mengulang tepat sebelum lupa.
+              {HIRAGANA_CARDS.length} hiragana, {KATAKANA_CARDS.length} katakana
+              (termasuk dakuten &amp; youon), dan {VOCAB_CARDS.length} kosakata
+              JLPT N5 lengkap dengan audio pelafalan dan jadwal ulangan SM-2.
             </p>
             <div className="home-opening-actions">
               <Link href="/belajar" className="btn btn-aura">
                 Mulai sesi belajar
               </Link>
               <Link href="/kartu" className="text-action-link">
-                Jelajahi 192 kartu
+                Jelajahi {totalCards} kartu
               </Link>
             </div>
           </div>
@@ -36,23 +38,23 @@ export default function HomePage() {
           <div className="curriculum-grid">
             <Link href="/kartu" className="curriculum-cell">
               <span className="curriculum-num">{HIRAGANA_CARDS.length}</span>
-              <span className="curriculum-label">Hiragana dasar</span>
+              <span className="curriculum-label">Hiragana lengkap</span>
               <span className="meta-note">
-                Tabel gojuuon lengkap dari a sampai n beserta bacaan romaji.
+                46 huruf dasar gojuuon, 25 dakuten/handakuten, dan 33 youon + audio.
               </span>
             </Link>
             <Link href="/kartu" className="curriculum-cell">
               <span className="curriculum-num">{KATAKANA_CARDS.length}</span>
-              <span className="curriculum-label">Katakana dasar</span>
+              <span className="curriculum-label">Katakana lengkap</span>
               <span className="meta-note">
-                Pasangan katakana sejajar urutan gojuuon untuk kata serapan.
+                Pasangan katakana sejajar untuk kata serapan, lengkap dengan suara.
               </span>
             </Link>
             <Link href="/kartu?tema=kegiatan" className="curriculum-cell">
               <span className="curriculum-num">{VOCAB_CARDS.length}</span>
               <span className="curriculum-label">Kosakata JLPT N5</span>
               <span className="meta-note">
-                Seratus kata inti dalam 10 tema lengkap dengan contoh kalimat.
+                Seratus kata inti dalam 10 tema lengkap dengan audio kata &amp; contoh kalimat.
               </span>
             </Link>
           </div>
@@ -75,7 +77,7 @@ export default function HomePage() {
               <p>
                 Kartu yang jatuh tempo muncul lebih dulu, lalu kartu baru. Nilai
                 ingatanmu Lupa, Sulit, Bisa, atau Gampang untuk menghitung
-                interval SM-2 berikutnya.
+                interval SM-2 berikutnya dan dengarkan pelafalannya.
               </p>
             </div>
             <Link href="/belajar" className="btn btn-primary">
@@ -116,8 +118,8 @@ export default function HomePage() {
           <div>
             <h2 id="tamu-judul">Mulai langsung tanpa wajib mendaftar</h2>
             <p className="page-lead">
-              Seluruh 192 kartu terbuka di mode tamu dan progres tersimpan di
-              perangkat ini. Masuk dengan Google atau email kapan saja untuk
+              Seluruh {totalCards} kartu terbuka di mode tamu dan progres tersimpan
+              di perangkat ini. Masuk dengan Google atau email kapan saja untuk
               menyinkronkan ulangan lintas perangkat. Butuh kamus tata bahasa,
               roleplay percakapan, lab 3D, atau aplikasi Android offline? Buka
               portal pendamping Hongo Study.

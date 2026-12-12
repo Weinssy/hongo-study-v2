@@ -3,10 +3,56 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Card } from "@/lib/cards";
+import { KANA_GROUP_LABELS, KANA_GROUP_ORDER, type KanaGroup } from "@/data/kana";
 import type { VocabTheme } from "@/data/vocab";
+import { playJapaneseAudio } from "@/lib/audio";
+import AudioButton from "@/app/components/AudioButton";
 import { StudioTabs } from "@/app/components/StudioControls";
 
 type CardTab = "semua" | "kana" | "kosakata";
+
+function KanaCellButton({ card }: { card: Card }) {
+  const [playing, setPlaying] = useState(false);
+
+  async function handlePlay() {
+    setPlaying(true);
+    try {
+      await playJapaneseAudio(card.reading ?? card.front, card.audioKey);
+    } finally {
+      setPlaying(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className={`kana-cell kana-cell-btn${playing ? " is-playing" : ""}`}
+      aria-label={`Dengar pelafalan ${card.front} (${card.romaji})`}
+      aria-busy={playing}
+      onClick={() => void handlePlay()}
+    >
+      <svg
+        className="kana-cell-speaker"
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+      </svg>
+      <span className="char" lang="ja">
+        {card.front}
+      </span>
+      <span className="romaji">{card.romaji}</span>
+    </button>
+  );
+}
 
 export default function KartuTabsClient({
   hiragana,
@@ -29,31 +75,33 @@ export default function KartuTabsClient({
 }) {
   const initialIndex = initialTab === "kana" ? 1 : initialTab === "kosakata" ? 2 : 0;
   const [tabIndex, setTabIndex] = useState(initialIndex);
+  const [kanaGroup, setKanaGroup] = useState<KanaGroup | "all">("all");
   const [query, setQuery] = useState("");
 
   const trimmed = query.trim().toLowerCase();
 
   const filteredHiragana = useMemo(() => {
-    if (!trimmed) return hiragana;
-    return hiragana.filter(
-      (c) =>
-        c.front.includes(trimmed) || c.romaji.toLowerCase().includes(trimmed),
-    );
-  }, [hiragana, trimmed]);
+    return hiragana.filter((c) => {
+      if (kanaGroup !== "all" && c.kanaGroup !== kanaGroup) return false;
+      if (!trimmed) return true;
+      return c.front.includes(trimmed) || c.romaji.toLowerCase().includes(trimmed);
+    });
+  }, [hiragana, kanaGroup, trimmed]);
 
   const filteredKatakana = useMemo(() => {
-    if (!trimmed) return katakana;
-    return katakana.filter(
-      (c) =>
-        c.front.includes(trimmed) || c.romaji.toLowerCase().includes(trimmed),
-    );
-  }, [katakana, trimmed]);
+    return katakana.filter((c) => {
+      if (kanaGroup !== "all" && c.kanaGroup !== kanaGroup) return false;
+      if (!trimmed) return true;
+      return c.front.includes(trimmed) || c.romaji.toLowerCase().includes(trimmed);
+    });
+  }, [katakana, kanaGroup, trimmed]);
 
   const filteredVocab = useMemo(() => {
     if (!trimmed) return vocab;
     return vocab.filter(
       (c) =>
         c.front.toLowerCase().includes(trimmed) ||
+        (c.reading?.toLowerCase().includes(trimmed) ?? false) ||
         c.romaji.toLowerCase().includes(trimmed) ||
         c.back.toLowerCase().includes(trimmed) ||
         (c.example?.toLowerCase().includes(trimmed) ?? false),
@@ -81,7 +129,7 @@ export default function KartuTabsClient({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Mis. ka, みず, atau minum"
+            placeholder="Mis. kya, みず, atau minum"
             autoComplete="off"
           />
         </search>
@@ -102,17 +150,27 @@ export default function KartuTabsClient({
         {isEmpty ? (
           <div className="panel">
             <p>
-              Tidak ada kartu yang cocok dengan kata kunci{" "}
-              <strong>{query.trim()}</strong>.
+              Tidak ada kartu yang cocok dengan filter{" "}
+              {query.trim() ? (
+                <>
+                  kata kunci <strong>{query.trim()}</strong>
+                </>
+              ) : (
+                "saat ini"
+              )}
+              .
             </p>
             <div className="session-actions">
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setQuery("")}
-              >
-                Hapus kata kunci
-              </button>
+              {query.trim() ? (
+                <button type="button" className="btn" onClick={() => setQuery("")}>
+                  Hapus kata kunci
+                </button>
+              ) : null}
+              {kanaGroup !== "all" ? (
+                <button type="button" className="btn" onClick={() => setKanaGroup("all")}>
+                  Tampilkan semua kana
+                </button>
+              ) : null}
               {activeTheme ? (
                 <Link href="/kartu" className="btn">
                   Tampilkan semua tema
@@ -122,21 +180,43 @@ export default function KartuTabsClient({
           </div>
         ) : null}
 
-        {showKana && kanaCount > 0 ? (
-          <section aria-label="Kana dasar">
+        {showKana ? (
+          <section aria-label="Kana lengkap">
+            <div className="kana-section-head">
+              <h2>Kana ({kanaCount})</h2>
+              <span className="meta-note">Ketuk huruf mana saja untuk mendengar pelafalan</span>
+            </div>
+
+            <div className="theme-chips" role="group" aria-label="Saring kelompok kana">
+              <button
+                type="button"
+                className={kanaGroup === "all" ? "chip active" : "chip"}
+                aria-pressed={kanaGroup === "all"}
+                onClick={() => setKanaGroup("all")}
+              >
+                Semua kelompok
+              </button>
+              {KANA_GROUP_ORDER.map((group) => (
+                <button
+                  key={group}
+                  type="button"
+                  className={kanaGroup === group ? "chip active" : "chip"}
+                  aria-pressed={kanaGroup === group}
+                  onClick={() => setKanaGroup(group)}
+                >
+                  {KANA_GROUP_LABELS[group]}
+                </button>
+              ))}
+            </div>
+
             {filteredHiragana.length > 0 ? (
               <>
                 <div className="kana-section-head">
-                  <h2>Hiragana ({filteredHiragana.length})</h2>
+                  <h3>Hiragana ({filteredHiragana.length})</h3>
                 </div>
                 <div className="kana-grid">
                   {filteredHiragana.map((c) => (
-                    <div key={c.id} className="kana-cell">
-                      <span className="char" lang="ja">
-                        {c.front}
-                      </span>
-                      <span className="romaji">{c.romaji}</span>
-                    </div>
+                    <KanaCellButton key={c.id} card={c} />
                   ))}
                 </div>
               </>
@@ -145,16 +225,11 @@ export default function KartuTabsClient({
             {filteredKatakana.length > 0 ? (
               <>
                 <div className="kana-section-head">
-                  <h2>Katakana ({filteredKatakana.length})</h2>
+                  <h3>Katakana ({filteredKatakana.length})</h3>
                 </div>
                 <div className="kana-grid">
                   {filteredKatakana.map((c) => (
-                    <div key={c.id} className="kana-cell">
-                      <span className="char" lang="ja">
-                        {c.front}
-                      </span>
-                      <span className="romaji">{c.romaji}</span>
-                    </div>
+                    <KanaCellButton key={c.id} card={c} />
                   ))}
                 </div>
               </>
@@ -199,17 +274,39 @@ export default function KartuTabsClient({
                         <span className="jp" lang="ja">
                           {c.front}
                         </span>
+                        {c.reading && c.reading !== c.front ? (
+                          <span className="meta-note" lang="ja">
+                            ({c.reading})
+                          </span>
+                        ) : null}
                         <span className="reading">{c.romaji}</span>
                       </div>
-                      {c.theme ? (
-                        <span className="theme-tag">{themeLabels[c.theme]}</span>
-                      ) : null}
+                      <div className="audio-row">
+                        {c.theme ? (
+                          <span className="theme-tag">{themeLabels[c.theme]}</span>
+                        ) : null}
+                        <AudioButton
+                          text={c.reading ?? c.front}
+                          audioKey={c.audioKey}
+                          label="Dengar"
+                          ariaLabel={`Dengar pelafalan ${c.front} (${c.romaji})`}
+                          compact
+                        />
+                      </div>
                     </div>
                     <span className="meaning">{c.back}</span>
                     {c.example ? (
-                      <span className="example">
-                        <span lang="ja">{c.example}</span> ({c.exampleId})
-                      </span>
+                      <div className="vocab-example-row">
+                        <span className="example">
+                          <span lang="ja">{c.example}</span> ({c.exampleId})
+                        </span>
+                        <AudioButton
+                          text={c.example}
+                          label="Contoh"
+                          ariaLabel={`Dengar contoh kalimat ${c.example}`}
+                          compact
+                        />
+                      </div>
                     ) : null}
                   </article>
                 ))}
