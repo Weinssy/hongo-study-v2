@@ -67,4 +67,14 @@ for (const v of VOCAB_N5) {
   );
 }
 
-console.log(`PASS: ${checks} kelompok assertion lolos (migrasi 0003 + seed idempoten)`);
+// --- 0004: grant eksplisit role Data API agar project baru tidak kena 42501 ---
+const grantPath = new URL("../supabase/migrations/0004_grant_api_roles.sql", import.meta.url);
+const grantSql = readFileSync(grantPath, "utf8");
+ok(/grant select on public\.cards to anon,\s*authenticated/i.test(grantSql), "0004 harus memberi SELECT cards ke anon & authenticated");
+ok(/grant select, insert, update, delete on public\.profiles to authenticated/i.test(grantSql), "0004 harus memberi akses profiles ke authenticated");
+ok(/grant select, insert, update, delete on public\.user_card_progress to authenticated/i.test(grantSql), "0004 harus memberi akses user_card_progress ke authenticated");
+ok(/grant select, insert, update, delete on public\.review_events to authenticated/i.test(grantSql), "0004 harus memberi akses review_events ke authenticated");
+ok(/grant select, insert, update, delete on public\.quiz_results to authenticated/i.test(grantSql), "0004 harus memberi akses quiz_results ke authenticated");
+ok(!/to anon\b/i.test(grantSql.replace(/grant usage on schema public to anon, authenticated;/i, "").replace(/grant select on public\.cards to anon, authenticated;/i, "")), "tabel pengguna tidak boleh di-grant ke anon");
+
+console.log(`PASS: ${checks} kelompok assertion lolos (migrasi 0003, 0004 + seed idempoten)`);

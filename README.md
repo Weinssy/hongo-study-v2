@@ -48,7 +48,8 @@ Jalankan file SQL berikut di SQL Editor Supabase secara berurutan:
 1. `supabase/migrations/0001_init.sql` (tabel `profiles`, `cards`, `user_card_progress` + RLS)
 2. `supabase/migrations/0002_fase3_4.sql` (tabel `review_events` dan `quiz_results` + RLS)
 3. `supabase/migrations/0003_v2_1_sync_and_schema.sql` (kolom `cards.theme`, `cards.level`, `cards.audio_key` nullable, dukungan tipe `'kanji'`, `profiles.daily_goal`, dan `handle_new_user` untuk metadata Google OAuth)
-4. `supabase/seed.sql` (192 kartu + backfill `theme` & `level` secara idempoten tanpa mengubah UUID `cards.id`)
+4. `supabase/migrations/0004_grant_api_roles.sql` (izin `GRANT` eksplisit role `anon`/`authenticated` untuk Data API agar project Supabase baru tidak mengembalikan error `42501`)
+5. `supabase/seed.sql` (192 kartu + backfill `theme` & `level` secara idempoten tanpa mengubah UUID `cards.id`)
 
 `supabase/seed.sql` dihasilkan oleh `node scripts/generate-seed.ts` dari `data/`; jangan edit `seed.sql` dengan tangan.
 
@@ -73,7 +74,7 @@ lib/local-store.ts    persistensi localStorage (mode tamu)
 lib/progress-store.ts jembatan penyimpanan: lokal atau Supabase penuh
 lib/auth.tsx          konteks auth Supabase (Google OAuth + email/kata sandi)
 lib/site.ts           konstanta identitas ekosistem Hongo Study ↔ Hongo Study SRS
-supabase/migrations/  skema SQL (0001, 0002, 0003)
+supabase/migrations/  skema SQL (0001, 0002, 0003, 0004)
 supabase/seed.sql     seed + backfill idempoten katalog kartu
 scripts/              generator seed
 tests/                7 berkas tes logika murni (Node, tanpa framework)
