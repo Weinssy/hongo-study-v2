@@ -112,6 +112,23 @@ const pool: QuizPoolItem[] = [
   ok(checkRomaji("wa tashi", q.expected), "spasi di tengah ditoleransi");
   ok(!checkRomaji("watachi", q.expected), "jawaban salah ditolak");
   ok(!checkRomaji("", q.expected), "jawaban kosong ditolak");
+
+  const kanjiItem: QuizPoolItem = {
+    id: "kanji-35",
+    kind: "kanji",
+    front: "学",
+    back: "Belajar",
+    romaji: "gaku",
+    acceptedRomaji: ["gaku", "manabu"],
+  };
+  const kq = buildRomajiQuestion(kanjiItem);
+  eq(kq.kind, "romaji", "kanji juga membentuk soal ketik romaji");
+  if (kq.kind === "romaji") {
+    ok(checkRomaji("gaku", kq.expected, kq.accepted), "onyomi gaku diterima");
+    ok(checkRomaji("manabu", kq.expected, kq.accepted), "kunyomi manabu diterima");
+    ok(checkRomaji("  ManaBu ", kq.expected, kq.accepted), "kapital/spasi pada bacaan alternatif diterima");
+    ok(!checkRomaji("sensei", kq.expected, kq.accepted), "bacaan lain yang salah ditolak");
+  }
 }
 
 console.log(`PASS: ${checks} kelompok assertion lolos (tema kosakata + logika kuis)`);

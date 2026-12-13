@@ -7,6 +7,7 @@
 import { writeFileSync } from "node:fs";
 import { AUDIO_MANIFEST } from "../data/audio-manifest.ts";
 import { HIRAGANA, KATAKANA } from "../data/kana.ts";
+import { KANJI_N5 } from "../data/kanji.ts";
 import { VOCAB_N5 } from "../data/vocab.ts";
 import { resolveAudioFile } from "../lib/audio-helpers.ts";
 
@@ -42,11 +43,12 @@ function upsertStatements(
   ].join("\n");
 }
 
+const totalCount = HIRAGANA.length + KATAKANA.length + VOCAB_N5.length + KANJI_N5.length;
 const lines: string[] = [
   "-- Hongo Study SRS: seed katalog kartu (dihasilkan oleh scripts/generate-seed.ts)",
   "-- Jalankan di Supabase SQL Editor SETELAH 0001..0004.",
   "-- Aman dijalankan berulang: insert dijaga where not exists, update hanya mem-backfill metadata tanpa mengubah cards.id.",
-  `-- Isi: ${HIRAGANA.length} hiragana + ${KATAKANA.length} katakana + ${VOCAB_N5.length} kosakata JLPT N5 = ${HIRAGANA.length + KATAKANA.length + VOCAB_N5.length} kartu.`,
+  `-- Isi: ${HIRAGANA.length} hiragana + ${KATAKANA.length} katakana + ${VOCAB_N5.length} kosakata + ${KANJI_N5.length} kanji N5 = ${totalCount} kartu.`,
   "",
 ];
 
@@ -101,8 +103,25 @@ VOCAB_N5.forEach((v, i) => {
     ),
   );
 });
+KANJI_N5.forEach((k, i) => {
+  lines.push(
+    upsertStatements(
+      "kanji",
+      k.kanji,
+      k.meaningId,
+      k.romaji,
+      k.example,
+      k.exampleMeaningId,
+      null,
+      k.category,
+      "N5",
+      resolveAudioFile(k.exampleReading, AUDIO_MANIFEST),
+      i,
+    ),
+  );
+});
 
 lines.push("");
 const out = new URL("../supabase/seed.sql", import.meta.url);
 writeFileSync(out, lines.join("\n"), "utf8");
-console.log(`seed.sql ditulis: ${HIRAGANA.length + KATAKANA.length + VOCAB_N5.length} kartu (insert + backfill)`);
+console.log(`seed.sql ditulis: ${totalCount} kartu (insert + backfill)`);

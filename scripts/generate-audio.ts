@@ -17,6 +17,7 @@ import {
 } from "node:fs";
 import { resolve } from "node:path";
 import { HIRAGANA, KATAKANA } from "../data/kana.ts";
+import { KANJI_N5 } from "../data/kanji.ts";
 import { VOCAB_N5 } from "../data/vocab.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -85,6 +86,15 @@ HIRAGANA.forEach((h, i) => {
 for (const v of VOCAB_N5) {
   registerClip(v.reading, [v.reading, v.japanese], [v.reading, v.japanese]);
   registerClip(v.example, [v.example], [v.example]);
+}
+
+// 3. 100 contoh kata majemuk Kanji N5 (memakai bacaan kana & kata majemuknya)
+for (const k of KANJI_N5) {
+  registerClip(
+    k.exampleReading,
+    [k.exampleReading, k.example],
+    [k.exampleReading, k.example],
+  );
 }
 
 let copiedFromV1 = 0;

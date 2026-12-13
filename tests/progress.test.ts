@@ -74,8 +74,13 @@ eq(
 // --- evaluateBadges ---
 {
   const none = evaluateBadges({ kanaReviewed: 0, streak: 0, totalReviews: 0, quizSessions: 0 });
-  eq(none.length, 5, "ada lima lencana");
+  eq(none.length, 6, "ada enam lencana");
   ok(none.every((b) => !b.earned), "pengguna baru belum meraih lencana apa pun");
+
+  const kanji = evaluateBadges({ kanaReviewed: 0, kanjiReviewed: 100, streak: 0, totalReviews: 100, quizSessions: 0 });
+  ok(kanji.find((b) => b.id === "kanji-n5")?.earned, "100 kanji dinilai meraih Kanji N5");
+  const kanji99 = evaluateBadges({ kanaReviewed: 0, kanjiReviewed: 99, streak: 0, totalReviews: 99, quizSessions: 0 });
+  ok(!kanji99.find((b) => b.id === "kanji-n5")?.earned, "99 kanji belum meraih Kanji N5");
 
   const kana = evaluateBadges({ kanaReviewed: 92, streak: 0, totalReviews: 92, quizSessions: 0 });
   ok(kana.find((b) => b.id === "kana-tuntas")?.earned, "92 kana dinilai meraih Kana Tuntas");

@@ -1,22 +1,31 @@
 import Link from "next/link";
-import { HIRAGANA_CARDS, KATAKANA_CARDS, VOCAB_CARDS } from "@/lib/cards";
+import { HIRAGANA_CARDS, KANJI_CARDS, KATAKANA_CARDS, VOCAB_CARDS } from "@/lib/cards";
 import { COMPANION_URL } from "@/lib/site";
 import HomeSpecimenCard from "./components/HomeSpecimenCard";
 
 export default function HomePage() {
-  const sampleCards = [HIRAGANA_CARDS[0], KATAKANA_CARDS[0], VOCAB_CARDS[0]].filter(Boolean);
-  const totalCards = HIRAGANA_CARDS.length + KATAKANA_CARDS.length + VOCAB_CARDS.length;
+  const sampleCards = [
+    HIRAGANA_CARDS[0],
+    KATAKANA_CARDS[0],
+    VOCAB_CARDS[0],
+    KANJI_CARDS[0],
+  ].filter(Boolean);
+  const totalCards =
+    HIRAGANA_CARDS.length +
+    KATAKANA_CARDS.length +
+    VOCAB_CARDS.length +
+    KANJI_CARDS.length;
 
   return (
     <>
       <section className="home-stage aura-surface">
         <div className="home-opening">
           <div className="home-opening-copy aura-copy">
-            <h1>Belajar huruf dan kosakata Jepang sampai hafal.</h1>
+            <h1>Belajar huruf, kosakata, dan kanji Jepang sampai hafal.</h1>
             <p className="home-opening-lead">
-              {HIRAGANA_CARDS.length} hiragana, {KATAKANA_CARDS.length} katakana
-              (termasuk dakuten &amp; youon), dan {VOCAB_CARDS.length} kosakata
-              JLPT N5 lengkap dengan audio pelafalan dan jadwal ulangan SM-2.
+              {HIRAGANA_CARDS.length} hiragana, {KATAKANA_CARDS.length} katakana,{" "}
+              {VOCAB_CARDS.length} kosakata JLPT N5, dan {KANJI_CARDS.length} kanji
+              dasar lengkap dengan audio pelafalan dan jadwal ulangan SM-2.
             </p>
             <div className="home-opening-actions">
               <Link href="/belajar" className="btn btn-aura">
@@ -36,14 +45,14 @@ export default function HomePage() {
         <div className="curriculum-inner">
           <h2 id="kurikulum-judul">Isi dataset yang siap kamu pelajari</h2>
           <div className="curriculum-grid">
-            <Link href="/kartu" className="curriculum-cell">
+            <Link href="/kartu?tab=kana" className="curriculum-cell">
               <span className="curriculum-num">{HIRAGANA_CARDS.length}</span>
               <span className="curriculum-label">Hiragana lengkap</span>
               <span className="meta-note">
                 46 huruf dasar gojuuon, 25 dakuten/handakuten, dan 33 youon + audio.
               </span>
             </Link>
-            <Link href="/kartu" className="curriculum-cell">
+            <Link href="/kartu?tab=kana" className="curriculum-cell">
               <span className="curriculum-num">{KATAKANA_CARDS.length}</span>
               <span className="curriculum-label">Katakana lengkap</span>
               <span className="meta-note">
@@ -55,6 +64,13 @@ export default function HomePage() {
               <span className="curriculum-label">Kosakata JLPT N5</span>
               <span className="meta-note">
                 Seratus kata inti dalam 10 tema lengkap dengan audio kata &amp; contoh kalimat.
+              </span>
+            </Link>
+            <Link href="/kartu?tab=kanji" className="curriculum-cell">
+              <span className="curriculum-num">{KANJI_CARDS.length}</span>
+              <span className="curriculum-label">Kanji dasar N5</span>
+              <span className="meta-note">
+                Tujuh kategori dengan onyomi, kunyomi, arti, dan contoh kata beraudio.
               </span>
             </Link>
           </div>
@@ -75,9 +91,9 @@ export default function HomePage() {
             <div className="workflow-row-body">
               <h3>Sesi Belajar Terjadwal</h3>
               <p>
-                Kartu yang jatuh tempo muncul lebih dulu, lalu kartu baru. Nilai
-                ingatanmu Lupa, Sulit, Bisa, atau Gampang untuk menghitung
-                interval SM-2 berikutnya dan dengarkan pelafalannya.
+                Kartu yang jatuh tempo muncul lebih dulu, lalu kartu baru. Pilih
+                fokus semua materi, kana, kosakata, atau kanji N5 dan nilai
+                ingatanmu dengan SM-2.
               </p>
             </div>
             <Link href="/belajar" className="btn btn-primary">
@@ -89,8 +105,9 @@ export default function HomePage() {
             <div className="workflow-row-body">
               <h3>Kuis Adaptif 10 Soal</h3>
               <p>
-                Pilihan ganda dan ketik romaji bergantian. Saat masuk dengan
-                akun, soal diprioritaskan dari kartu yang nilainya paling lemah.
+                Pilihan ganda dan ketik romaji bergantian (termasuk dukungan
+                multi-bacaan onyomi/kunyomi untuk Kanji). Saat masuk akun, soal
+                memprioritaskan kartu terlemah.
               </p>
             </div>
             <Link href="/kuis" className="btn">

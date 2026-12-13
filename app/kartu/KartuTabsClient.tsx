@@ -4,12 +4,13 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Card } from "@/lib/cards";
 import { KANA_GROUP_LABELS, KANA_GROUP_ORDER, type KanaGroup } from "@/data/kana";
+import type { KanjiCategory } from "@/data/kanji";
 import type { VocabTheme } from "@/data/vocab";
 import { playJapaneseAudio } from "@/lib/audio";
 import AudioButton from "@/app/components/AudioButton";
 import { StudioTabs } from "@/app/components/StudioControls";
 
-type CardTab = "semua" | "kana" | "kosakata";
+type CardTab = "semua" | "kana" | "kosakata" | "kanji";
 
 function KanaCellButton({ card }: { card: Card }) {
   const [playing, setPlaying] = useState(false);
@@ -59,21 +60,32 @@ export default function KartuTabsClient({
   katakana,
   vocab,
   totalVocabCount,
+  kanji,
+  totalKanjiCount,
   activeTheme,
   themeOrder,
   themeLabels,
+  activeKanjiCategory,
+  kanjiCategoryOrder,
+  kanjiCategoryLabels,
   initialTab = "semua",
 }: {
   hiragana: Card[];
   katakana: Card[];
   vocab: Card[];
   totalVocabCount: number;
+  kanji: Card[];
+  totalKanjiCount: number;
   activeTheme: VocabTheme | null;
   themeOrder: VocabTheme[];
   themeLabels: Record<VocabTheme, string>;
+  activeKanjiCategory: KanjiCategory | null;
+  kanjiCategoryOrder: KanjiCategory[];
+  kanjiCategoryLabels: Record<KanjiCategory, string>;
   initialTab?: CardTab;
 }) {
-  const initialIndex = initialTab === "kana" ? 1 : initialTab === "kosakata" ? 2 : 0;
+  const initialIndex =
+    initialTab === "kana" ? 1 : initialTab === "kosakata" ? 2 : initialTab === "kanji" ? 3 : 0;
   const [tabIndex, setTabIndex] = useState(initialIndex);
   const [kanaGroup, setKanaGroup] = useState<KanaGroup | "all">("all");
   const [query, setQuery] = useState("");
@@ -108,28 +120,47 @@ export default function KartuTabsClient({
     );
   }, [vocab, trimmed]);
 
+  const filteredKanji = useMemo(() => {
+    if (!trimmed) return kanji;
+    return kanji.filter(
+      (c) =>
+        c.front.toLowerCase().includes(trimmed) ||
+        c.back.toLowerCase().includes(trimmed) ||
+        c.romaji.toLowerCase().includes(trimmed) ||
+        (c.onyomi?.toLowerCase().includes(trimmed) ?? false) ||
+        (c.kunyomi?.toLowerCase().includes(trimmed) ?? false) ||
+        (c.acceptedRomaji?.some((r) => r.includes(trimmed)) ?? false) ||
+        (c.example?.toLowerCase().includes(trimmed) ?? false) ||
+        (c.exampleReading?.toLowerCase().includes(trimmed) ?? false) ||
+        (c.exampleId?.toLowerCase().includes(trimmed) ?? false),
+    );
+  }, [kanji, trimmed]);
+
   const kanaCount = filteredHiragana.length + filteredKatakana.length;
   const vocabCount = filteredVocab.length;
-  const totalCount = kanaCount + vocabCount;
+  const kanjiCount = filteredKanji.length;
+  const totalCount = kanaCount + vocabCount + kanjiCount;
 
   const showKana = tabIndex === 0 || tabIndex === 1;
   const showVocab = tabIndex === 0 || tabIndex === 2;
+  const showKanji = tabIndex === 0 || tabIndex === 3;
   const isEmpty =
     (tabIndex === 0 && totalCount === 0) ||
     (tabIndex === 1 && kanaCount === 0) ||
-    (tabIndex === 2 && vocabCount === 0);
+    (tabIndex === 2 && vocabCount === 0) ||
+    (tabIndex === 3 && kanjiCount === 0);
 
   return (
     <>
       <div className="kartu-toolbar">
         <search className="field search-box">
-          <label htmlFor="cari-kartu">Cari kana, kata Jepang, romaji, atau arti</label>
+          <label htmlFor="cari-kartu">Cari kana, kanji, kosakata, romaji, atau arti</label>
           <input
             id="cari-kartu"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Mis. kya, みず, atau minum"
+            placeholder="Mis. kya, 学, gaku, atau minum"
             autoComplete="off"
           />
         </search>
@@ -141,6 +172,7 @@ export default function KartuTabsClient({
             { value: "semua", label: `Semua (${totalCount})` },
             { value: "kana", label: `Kana (${kanaCount})` },
             { value: "kosakata", label: `Kosakata (${vocabCount})` },
+            { value: "kanji", label: `Kanji (${kanjiCount})` },
           ]}
           onChange={(idx) => setTabIndex(idx)}
         />
@@ -171,9 +203,9 @@ export default function KartuTabsClient({
                   Tampilkan semua kana
                 </button>
               ) : null}
-              {activeTheme ? (
+              {activeTheme || activeKanjiCategory ? (
                 <Link href="/kartu" className="btn">
-                  Tampilkan semua tema
+                  Tampilkan semua filter
                 </Link>
               ) : null}
             </div>
@@ -304,6 +336,84 @@ export default function KartuTabsClient({
                           text={c.example}
                           label="Contoh"
                           ariaLabel={`Dengar contoh kalimat ${c.example}`}
+                          compact
+                        />
+                      </div>
+                    ) : null}
+                  </article>
+                ))}
+              </div>
+            ) : null}
+          </section>
+        ) : null}
+
+        {showKanji ? (
+          <section aria-label="Kanji JLPT N5">
+            <div className="kana-section-head">
+              <h2>
+                Kanji JLPT N5 ({filteredKanji.length}
+                {activeKanjiCategory ? ` dari ${totalKanjiCount}` : ""})
+              </h2>
+            </div>
+
+            <nav className="theme-chips" aria-label="Saring kanji per kategori">
+              <Link
+                href="/kartu?tab=kanji"
+                className={activeKanjiCategory === null ? "chip active" : "chip"}
+              >
+                Semua kategori
+              </Link>
+              {kanjiCategoryOrder.map((cat) => (
+                <Link
+                  key={cat}
+                  href={`/kartu?kanji=${cat}`}
+                  className={activeKanjiCategory === cat ? "chip active" : "chip"}
+                  aria-current={activeKanjiCategory === cat ? "page" : undefined}
+                >
+                  {kanjiCategoryLabels[cat]}
+                </Link>
+              ))}
+            </nav>
+
+            {filteredKanji.length > 0 ? (
+              <div className="vocab-list">
+                {filteredKanji.map((c) => (
+                  <article key={c.id} className="vocab-item">
+                    <div className="vocab-top">
+                      <div className="kanji-card-head">
+                        <span className="kanji-glyph" lang="ja">
+                          {c.front}
+                        </span>
+                        <div>
+                          <div className="meaning">{c.back}</div>
+                          <div className="kanji-readings">
+                            <span>
+                              <strong>On:</strong> <span lang="ja">{c.onyomi}</span>
+                            </span>
+                            <span>
+                              <strong>Kun:</strong> <span lang="ja">{c.kunyomi}</span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      {c.kanjiCategory ? (
+                        <span className="theme-tag">{kanjiCategoryLabels[c.kanjiCategory]}</span>
+                      ) : null}
+                    </div>
+                    {c.example ? (
+                      <div className="vocab-example-row">
+                        <span className="example">
+                          <span lang="ja">
+                            {c.example}
+                            {c.exampleReading ? ` (${c.exampleReading})` : ""}
+                          </span>{" "}
+                          — {c.exampleId}
+                        </span>
+                        <AudioButton
+                          text={c.exampleReading ?? c.example}
+                          audioKey={c.audioKey}
+                          label="Contoh"
+                          ariaLabel={`Dengar contoh kata ${c.example}`}
                           compact
                         />
                       </div>

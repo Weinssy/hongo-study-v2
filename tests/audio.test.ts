@@ -4,6 +4,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { VOCAB_N5 } from "../data/vocab.ts";
+import { KANJI_N5 } from "../data/kanji.ts";
 import { getAllCards } from "../lib/cards.ts";
 import { audioPublicPath, resolveAudioFile } from "../lib/audio-helpers.ts";
 
@@ -51,7 +52,7 @@ function checkAudioFile(fileName: string | null | undefined, label: string) {
 }
 
 const allCards = getAllCards();
-eq(allCards.length, 308, "harus menguji 308 kartu");
+eq(allCards.length, 408, "harus menguji 408 kartu");
 for (const card of allCards) {
   checkAudioFile(card.audioKey, `kartu ${card.id}`);
   const resolved = resolveAudioFile(card.reading ?? card.front, manifest, card.audioKey);
@@ -61,6 +62,11 @@ for (const card of allCards) {
 for (const v of VOCAB_N5) {
   const exFile = resolveAudioFile(v.example, manifest);
   checkAudioFile(exFile, `contoh kalimat '${v.japanese}'`);
+}
+
+for (const k of KANJI_N5) {
+  const exFile = resolveAudioFile(k.exampleReading, manifest);
+  checkAudioFile(exFile, `contoh kata kanji '${k.kanji}' (${k.example})`);
 }
 
 ok(totalBytes > 0 && totalBytes < 5_000_000, `total ukuran audio (${totalBytes} byte) harus wajar (< 5 MB)`);

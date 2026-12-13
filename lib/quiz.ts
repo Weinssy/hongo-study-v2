@@ -12,6 +12,7 @@ export interface QuizPoolItem {
   front: string;
   back: string;
   romaji: string;
+  acceptedRomaji?: string[];
 }
 
 /** Subset progres yang dipakai skor kelemahan (kompatibel dengan CardProgress). */
@@ -34,6 +35,7 @@ export type QuizQuestion =
       cardId: string;
       prompt: string;
       expected: string;
+      accepted?: string[];
     };
 
 /** RNG deterministik kecil (mulberry32) untuk tes dan kuis yang bisa diulang. */
@@ -134,12 +136,28 @@ export function buildMultipleChoice(
 }
 
 export function buildRomajiQuestion(item: QuizPoolItem): QuizQuestion {
-  return { kind: "romaji", cardId: item.id, prompt: item.front, expected: item.romaji };
+  const accepted =
+    item.acceptedRomaji && item.acceptedRomaji.length > 0
+      ? item.acceptedRomaji
+      : [item.romaji];
+  return {
+    kind: "romaji",
+    cardId: item.id,
+    prompt: item.front,
+    expected: accepted.length > 1 ? accepted.join(" / ") : item.romaji,
+    accepted,
+  };
 }
 
 /** Pemeriksaan romaji yang memaafkan kapital dan spasi, bukan ejaan. */
-export function checkRomaji(input: string, expected: string): boolean {
+export function checkRomaji(
+  input: string,
+  expected: string,
+  accepted?: readonly string[],
+): boolean {
   const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, "");
   const given = normalize(input);
-  return given.length > 0 && given === normalize(expected);
+  if (given.length === 0) return false;
+  const targets = accepted && accepted.length > 0 ? accepted : [expected];
+  return targets.some((target) => given === normalize(target));
 }

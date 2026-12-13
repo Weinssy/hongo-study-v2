@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { HIRAGANA, KATAKANA } from "../data/kana.ts";
+import { KANJI_N5 } from "../data/kanji.ts";
 import { VOCAB_N5 } from "../data/vocab.ts";
 
 let checks = 0;
@@ -43,7 +44,7 @@ ok(!/set\s+id\s*=/i.test(migrationSql), "0003 tidak boleh mengubah cards.id");
 // --- seed.sql: idempoten (INSERT + UPDATE backfill tanpa menyentuh id) ---
 const seedPath = new URL("../supabase/seed.sql", import.meta.url);
 const seedSql = readFileSync(seedPath, "utf8");
-const expectedTotal = HIRAGANA.length + KATAKANA.length + VOCAB_N5.length;
+const expectedTotal = HIRAGANA.length + KATAKANA.length + VOCAB_N5.length + KANJI_N5.length;
 
 const insertMatches = seedSql.match(/^insert into public\.cards\b/gim) ?? [];
 const updateMatches = seedSql.match(/^update public\.cards\b/gim) ?? [];
@@ -65,6 +66,13 @@ for (const v of VOCAB_N5) {
   ok(
     seedSql.includes(`'${escapedFront}'`) && seedSql.includes(`theme = '${v.theme}'`),
     `seed.sql harus mengisi theme '${v.theme}' untuk '${v.japanese}'`,
+  );
+}
+
+for (const k of KANJI_N5) {
+  ok(
+    seedSql.includes(`'${k.kanji}'`) && seedSql.includes(`theme = '${k.category}'`),
+    `seed.sql harus mengisi theme '${k.category}' untuk kanji '${k.kanji}'`,
   );
 }
 

@@ -1,6 +1,7 @@
 // Fungsi murni untuk sinkronisasi v2.1 (tanpa dependensi browser/jaringan)
 // agar dapat diuji langsung di Node.
 
+import { KANJI_CATEGORY_ORDER, type KanjiCategory } from "../data/kanji.ts";
 import { THEME_ORDER, type VocabTheme } from "../data/vocab.ts";
 import type { Card, CardLevel, CardType, KanaScript } from "./cards.ts";
 import type { ActivityEntry, QuizHistoryEntry } from "./local-store.ts";
@@ -8,6 +9,7 @@ import type { ActivityEntry, QuizHistoryEntry } from "./local-store.ts";
 const DEFAULT_TARGET = 10;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const VALID_THEMES = new Set<string>(THEME_ORDER);
+const VALID_KANJI_CATEGORIES = new Set<string>(KANJI_CATEGORY_ORDER);
 
 export interface DbCardRow {
   id: string;
@@ -88,6 +90,10 @@ function toVocabTheme(value: string | null | undefined): VocabTheme | undefined 
   return value && VALID_THEMES.has(value) ? (value as VocabTheme) : undefined;
 }
 
+function toKanjiCategory(value: string | null | undefined): KanjiCategory | undefined {
+  return value && VALID_KANJI_CATEGORIES.has(value) ? (value as KanjiCategory) : undefined;
+}
+
 export function mapDbCardRows(rows: DbCardRow[], localCards: Card[]): Card[] {
   const localByKey = new Map<string, Card>();
   for (const card of localCards) {
@@ -106,11 +112,19 @@ export function mapDbCardRows(rows: DbCardRow[], localCards: Card[]): Card[] {
       back: row.back,
       romaji: row.romaji ?? "",
       reading: localCard?.reading,
+      onyomi: localCard?.onyomi,
+      kunyomi: localCard?.kunyomi,
       example: row.example ?? undefined,
+      exampleReading: localCard?.exampleReading,
       exampleId: row.example_id ?? undefined,
+      acceptedRomaji: localCard?.acceptedRomaji,
       script,
       kanaGroup: localCard?.kanaGroup,
-      theme: toVocabTheme(row.theme),
+      theme: row.type === "vocab" ? toVocabTheme(row.theme) : undefined,
+      kanjiCategory:
+        row.type === "kanji"
+          ? (toKanjiCategory(row.theme) ?? localCard?.kanjiCategory)
+          : undefined,
       level: isCardLevel(row.level) ? row.level : "N5",
       audioKey: row.audio_key ?? localCard?.audioKey ?? null,
       sortOrder: typeof row.sort_order === "number" ? row.sort_order : 0,
@@ -120,9 +134,9 @@ export function mapDbCardRows(rows: DbCardRow[], localCards: Card[]): Card[] {
 }
 
 /**
- * Memakai katalog dari Supabase hanya bila terisi dan kartu kosakata sudah
- * memiliki kolom `theme` (pasca-migrasi 0003 + seed). Jika DB kosong atau
- * masih skema pra-0003, jatuh dengan aman ke katalog lokal.
+ * Memakai katalog dari Supabase hanya bila seluruh kartu terisi dan kartu
+ * kosakata/kanji sudah memiliki metadata `theme` (pasca-migrasi 0003 + seed).
+ * Jika DB kosong, parsial, atau masih pra-0003, jatuh aman ke katalog lokal.
  */
 export function mergeCatalogWithFallback(
   dbCards: Card[] | null,
@@ -135,6 +149,12 @@ export function mergeCatalogWithFallback(
   const hasAnyThemedVocab = dbVocab.length > 0 && dbVocab.every((c) => Boolean(c.theme));
   if (!hasAnyThemedVocab) {
     return { cards: localCards, source: "local" };
+  }
+  if (localCards.some((c) => c.type === "kanji")) {
+    const dbKanji = dbCards.filter((c) => c.type === "kanji");
+    if (dbKanji.length === 0 || !dbKanji.every((c) => Boolean(c.kanjiCategory))) {
+      return { cards: localCards, source: "local" };
+    }
   }
   return { cards: dbCards, source: "supabase" };
 }

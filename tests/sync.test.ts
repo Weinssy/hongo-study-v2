@@ -201,6 +201,80 @@ eq(clampDailyTarget(Number.NaN), 10, "NaN jatuh ke default 10");
   eq(okRes.cards[1].back, "air minum", "arti dibaca dari baris Supabase");
   eq(okRes.cards[1].audioKey, "mizu.mp3", "audioKey dibaca dari baris Supabase");
   ok(okRes.cards[0].level === "N5", "level default N5 terjaga");
+
+  // 4. Kanji dari DB pasca-0003 membawa kanjiCategory dan metadata lokal
+  const localWithKanji = [
+    ...localCards,
+    {
+      id: "kanji-1",
+      type: "kanji" as const,
+      front: "一",
+      back: "Satu",
+      romaji: "ichi",
+      onyomi: "イチ",
+      kunyomi: "ひと(つ)",
+      example: "一人",
+      exampleReading: "ひとり",
+      exampleId: "satu orang",
+      acceptedRomaji: ["ichi", "hitotsu"],
+      kanjiCategory: "angka" as const,
+      level: "N5" as const,
+      audioKey: "kanji1.mp3",
+      sortOrder: 0,
+    },
+  ];
+  const dbWithKanji = mapDbCardRows(
+    [
+      {
+        id: "uuid-1",
+        type: "kana",
+        front: "あ",
+        back: "a",
+        romaji: "a",
+        example: null,
+        example_id: null,
+        script: "hiragana",
+        theme: null,
+        level: "N5",
+        audio_key: null,
+        sort_order: 0,
+      },
+      {
+        id: "uuid-2",
+        type: "vocab",
+        front: "みず",
+        back: "air",
+        romaji: "mizu",
+        example: null,
+        example_id: null,
+        script: null,
+        theme: "makanan",
+        level: "N5",
+        audio_key: null,
+        sort_order: 0,
+      },
+      {
+        id: "uuid-3",
+        type: "kanji",
+        front: "一",
+        back: "Satu",
+        romaji: "ichi",
+        example: "一人",
+        example_id: "satu orang",
+        script: null,
+        theme: "angka",
+        level: "N5",
+        audio_key: "kanji1.mp3",
+        sort_order: 0,
+      },
+    ],
+    localWithKanji,
+  );
+  const kanjiRes = mergeCatalogWithFallback(dbWithKanji, localWithKanji);
+  eq(kanjiRes.source, "supabase", "katalog DB berisi kanji & vocab bertema diterima");
+  eq(kanjiRes.cards[2].id, "kanji-1", "kanji id lokal dipetakan");
+  eq(kanjiRes.cards[2].kanjiCategory, "angka", "kategori kanji dibaca dari theme DB");
+  eq(kanjiRes.cards[2].onyomi, "イチ", "onyomi kanji dipasangkan dari metadata lokal");
 }
 
 console.log(`PASS: ${checks} kelompok assertion lolos (sinkronisasi v2.1)`);

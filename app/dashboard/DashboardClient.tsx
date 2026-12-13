@@ -133,8 +133,10 @@ export default function DashboardClient() {
   const totalReviews = activity.reduce((sum, e) => sum + e.count, 0);
   const todayCount = activity.find((e) => e.date === today)?.count ?? 0;
   const kanaReviewed = Object.keys(progress).filter((id) => id.startsWith("kana-")).length;
+  const kanjiReviewed = Object.keys(progress).filter((id) => id.startsWith("kanji-")).length;
   const badges = evaluateBadges({
     kanaReviewed,
+    kanjiReviewed,
     streak,
     totalReviews,
     quizSessions,

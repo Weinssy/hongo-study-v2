@@ -1,6 +1,6 @@
 # Catatan Sumber & Lisensi Dataset
 
-Dataset v2 hidup di `data/kana.ts`, `data/vocab.ts`, dan manifes audio `data/audio-manifest.json`. File ini mencatat dari mana isinya berasal dan dasar lisensinya.
+Dataset v2 hidup di `data/kana.ts`, `data/vocab.ts`, `data/kanji.ts`, dan manifes audio `data/audio-manifest.json`. File ini mencatat dari mana isinya berasal dan dasar lisensinya.
 
 ## Kana (`data/kana.ts`)
 
@@ -15,15 +15,20 @@ Dataset v2 hidup di `data/kana.ts`, `data/vocab.ts`, dan manifes audio `data/aud
 - Yang ditulis sendiri untuk project ini: seluruh arti Bahasa Indonesia dan seluruh contoh kalimat + terjemahannya (bukan salinan dari situs daftar kosakata mana pun).
 - Acuan silang pemilihan kata: kompilasi kosakata N5 yang umum dipakai pembelajar — dipakai hanya untuk memastikan kata yang dipilih memang lazim di level N5, bukan untuk menyalin teksnya.
 
+## Kanji N5 (`data/kanji.ts`)
+
+- Isi: **100 karakter Kanji dasar N5** yang dikelompokkan dalam 7 kategori (`angka`, `waktu`, `orang`, `tubuh`, `arah`, `tempat`, `aksi`), masing-masing dilengkapi bacaan *onyomi* dan *kunyomi*, arti Bahasa Indonesia, serta satu contoh kata majemuk (`example`, `exampleReading`, `exampleMeaningId`).
+- Sumber & audit: di-port dan diaudit dari proyek pendamping milik sendiri (`Weinssy/Hongo-Study`, `src/js/data/kanji-data.js`). Sebagaimana kana dan kata tunggal, karakter kanji, bacaan, serta padanan artinya merupakan fakta dasar bahasa (domain publik), dengan seluruh keterangan arti Bahasa Indonesia ditulis untuk ekosistem Hongo Study.
+
 ## Tema kosakata
 
-Setiap kosakata memiliki field `theme` (`orang`, `tanya`, `posisi`, `tempat`, `alam`, `makanan`, `waktu`, `benda`, `sifat`, `kegiatan`) yang juga disinkronkan ke kolom `cards.theme` di Supabase sejak v2.1.
+Setiap kosakata memiliki field `theme` (`orang`, `tanya`, `posisi`, `tempat`, `alam`, `makanan`, `waktu`, `benda`, `sifat`, `kegiatan`), dan setiap kanji memiliki field kategori (`angka`, `waktu`, `orang`, `tubuh`, `arah`, `tempat`, `aksi`) yang disinkronkan ke kolom `cards.theme` di Supabase.
 
 ## Audio Pelafalan (`public/audio/` & `data/audio-manifest.json`)
 
-- Isi: klip audio MP3 mono (24 kHz, 24 kbps) untuk seluruh **104 bunyi kana** (dibagi bersama antara hiragana & katakana sesuai bunyinya), **100 kosakata N5**, dan **100 contoh kalimat**.
+- Isi: klip audio MP3 mono (24 kHz, 24 kbps) untuk seluruh **104 bunyi kana** (dibagi bersama antara hiragana & katakana sesuai bunyinya), **100 kosakata N5**, **100 contoh kalimat kosakata**, dan **100 contoh kata Kanji N5**.
 - Sumber & pembuatan:
-  - Klip identik yang sudah tersedia di proyek pendamping `Weinssy/Hongo-Study` (`public/audio/` & `src/js/data/audio-manifest.json`) diaudit kesesuaian teks/bacaannya dan disalin ulang.
+  - Klip identik yang sudah tersedia di proyek pendamping `Weinssy/Hongo-Study` (`public/audio/` & `src/js/data/audio-manifest.json`) diaudit kesesuaian bacaannya dan disalin ulang (termasuk seluruh 100 contoh kata Kanji N5).
   - Sisa klip untuk kana dasar/dakuten/youon, kosakata N5, dan contoh kalimat yang ditulis sendiri dihasilkan melalui skrip `scripts/generate-audio.py` menggunakan sintesis suara neural `edge_tts` (`ja-JP-NanamiNeural`, rate `-6%`) dan pemangkasan hening `ffmpeg`.
   - Fallback di browser: bila file MP3 gagal dimuat atau sedang tidak tersedia, pemutar jatuh aman ke **Web Speech API (`speechSynthesis`, bahasa `ja-JP`)** bawaan perangkat pengguna.
 

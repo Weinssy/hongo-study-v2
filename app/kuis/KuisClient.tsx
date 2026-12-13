@@ -4,6 +4,11 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { getAllCards, type Card } from "@/lib/cards";
 import { KANA_GROUP_LABELS, KANA_GROUP_ORDER, type KanaGroup } from "@/data/kana";
+import {
+  KANJI_CATEGORY_LABELS,
+  KANJI_CATEGORY_ORDER,
+  type KanjiCategory,
+} from "@/data/kanji";
 import { THEME_LABELS, THEME_ORDER, type VocabTheme } from "@/data/vocab";
 import { stopJapaneseAudio } from "@/lib/audio";
 import AudioButton from "@/app/components/AudioButton";
@@ -29,13 +34,14 @@ import { showStudioToast } from "@/app/components/StudioToastHost";
 const QUESTION_COUNT = 10;
 const CHOICE_LABELS = ["A", "B", "C", "D"];
 
-type QuizMode = "campuran" | "kana" | "kosakata";
+type QuizMode = "campuran" | "kana" | "kosakata" | "kanji";
 type Phase = "setup" | "playing" | "done";
 
 const MODE_LABELS: Record<QuizMode, string> = {
   campuran: "Campuran",
   kana: "Kana saja",
   kosakata: "Kosakata saja",
+  kanji: "Kanji N5 saja",
 };
 
 function toPoolItem(card: Card): QuizPoolItem {
@@ -45,6 +51,7 @@ function toPoolItem(card: Card): QuizPoolItem {
     front: card.front,
     back: card.back,
     romaji: card.romaji,
+    acceptedRomaji: card.acceptedRomaji,
   };
 }
 
@@ -53,6 +60,7 @@ export default function KuisClient() {
   const [phase, setPhase] = useState<Phase>("setup");
   const [mode, setMode] = useState<QuizMode>("campuran");
   const [kanaGroup, setKanaGroup] = useState<"" | KanaGroup>("");
+  const [kanjiCategory, setKanjiCategory] = useState<"" | KanjiCategory>("");
   const [theme, setTheme] = useState<string>("");
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [index, setIndex] = useState(0);
@@ -85,9 +93,13 @@ export default function KuisClient() {
       if (kanaGroup) cards = cards.filter((c) => c.kanaGroup === kanaGroup);
     }
     if (mode === "kosakata") cards = all.filter((c) => c.type === "vocab");
-    if (mode !== "kana" && theme) {
+    if (mode === "kanji") {
+      cards = all.filter((c) => c.type === "kanji");
+      if (kanjiCategory) cards = cards.filter((c) => c.kanjiCategory === kanjiCategory);
+    }
+    if ((mode === "campuran" || mode === "kosakata") && theme) {
       const t = theme as VocabTheme;
-      cards = cards.filter((c) => c.type === "kana" || c.theme === t);
+      cards = cards.filter((c) => c.type !== "vocab" || c.theme === t);
       if (mode === "kosakata") cards = cards.filter((c) => c.theme === t);
     }
     const pool = cards.map(toPoolItem);
@@ -143,7 +155,7 @@ export default function KuisClient() {
   function answerRomaji(event: FormEvent) {
     event.preventDefault();
     if (!current || current.kind !== "romaji" || feedback) return;
-    const correct = checkRomaji(romajiInput, current.expected);
+    const correct = checkRomaji(romajiInput, current.expected, current.accepted);
     if (correct) {
       setCorrectCount((n) => n + 1);
       showStudioToast("Benar!");
@@ -166,7 +178,10 @@ export default function KuisClient() {
         const label =
           MODE_LABELS[mode] +
           (mode === "kana" && kanaGroup ? `, ${KANA_GROUP_LABELS[kanaGroup]}` : "") +
-          (theme && mode !== "kana" ? `, tema ${THEME_LABELS[theme as VocabTheme]}` : "");
+          (mode === "kanji" && kanjiCategory ? `, ${KANJI_CATEGORY_LABELS[kanjiCategory]}` : "") +
+          ((mode === "campuran" || mode === "kosakata") && theme
+            ? `, tema ${THEME_LABELS[theme as VocabTheme]}`
+            : "");
         await saveQuizResult(user, {
           at: new Date().toISOString(),
           mode: label,
@@ -277,7 +292,9 @@ export default function KuisClient() {
                 <div className="field">
                   <label htmlFor="romaji-answer">Romaji untuk kartu di atas</label>
                   <span id="romaji-hint" className="field-hint">
-                    Ketik huruf latin tanpa spasi atau tanda baca, mis. watashi.
+                    {cardByIdRef.current.get(current.cardId)?.type === "kanji"
+                      ? "Untuk Kanji, ketik salah satu bacaan onyomi atau kunyomi (mis. gaku atau manabu)."
+                      : "Ketik huruf latin tanpa spasi atau tanda baca, mis. watashi."}
                   </span>
                   <input
                     id="romaji-answer"
@@ -322,22 +339,42 @@ export default function KuisClient() {
                   const answeredCard = cardByIdRef.current.get(current.cardId);
                   if (!answeredCard) return null;
                   return (
-                    <div className="audio-row" style={{ justifyContent: "flex-start" }}>
-                      <AudioButton
-                        text={answeredCard.reading ?? answeredCard.front}
-                        audioKey={answeredCard.audioKey}
-                        label="Dengar pelafalan"
-                        ariaLabel={`Dengar pelafalan ${answeredCard.front}`}
-                        compact
-                      />
-                      {answeredCard.example ? (
+                    <div className="stack-form">
+                      {answeredCard.type === "kanji" ? (
+                        <p className="meta-note">
+                          Arti: <strong>{answeredCard.back}</strong> · On:{" "}
+                          <span lang="ja">{answeredCard.onyomi}</span> · Kun:{" "}
+                          <span lang="ja">{answeredCard.kunyomi}</span>
+                          {answeredCard.example ? (
+                            <>
+                              {" "}
+                              · Contoh: <span lang="ja">{answeredCard.example}</span> (
+                              {answeredCard.exampleReading}) — {answeredCard.exampleId}
+                            </>
+                          ) : null}
+                        </p>
+                      ) : null}
+                      <div className="audio-row" style={{ justifyContent: "flex-start" }}>
                         <AudioButton
-                          text={answeredCard.example}
-                          label="Dengar contoh"
-                          ariaLabel={`Dengar contoh kalimat ${answeredCard.example}`}
+                          text={
+                            answeredCard.type === "kanji"
+                              ? (answeredCard.exampleReading ?? answeredCard.front)
+                              : (answeredCard.reading ?? answeredCard.front)
+                          }
+                          audioKey={answeredCard.audioKey}
+                          label={answeredCard.type === "kanji" ? "Dengar contoh" : "Dengar pelafalan"}
+                          ariaLabel={`Dengar pelafalan ${answeredCard.front}`}
                           compact
                         />
-                      ) : null}
+                        {answeredCard.type !== "kanji" && answeredCard.example ? (
+                          <AudioButton
+                            text={answeredCard.example}
+                            label="Dengar contoh"
+                            ariaLabel={`Dengar contoh kalimat ${answeredCard.example}`}
+                            compact
+                          />
+                        ) : null}
+                      </div>
                     </div>
                   );
                 })()}
@@ -406,6 +443,22 @@ export default function KuisClient() {
               {KANA_GROUP_ORDER.map((g) => (
                 <option key={g} value={g}>
                   {KANA_GROUP_LABELS[g]}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : mode === "kanji" ? (
+          <div className="field">
+            <label htmlFor="quiz-kanji-cat">Kategori kanji</label>
+            <select
+              id="quiz-kanji-cat"
+              value={kanjiCategory}
+              onChange={(e) => setKanjiCategory(e.target.value as "" | KanjiCategory)}
+            >
+              <option value="">Semua kategori Kanji N5</option>
+              {KANJI_CATEGORY_ORDER.map((cat) => (
+                <option key={cat} value={cat}>
+                  {KANJI_CATEGORY_LABELS[cat]}
                 </option>
               ))}
             </select>

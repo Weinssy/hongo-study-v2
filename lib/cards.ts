@@ -1,5 +1,6 @@
 import { AUDIO_MANIFEST } from "../data/audio-manifest.ts";
 import { HIRAGANA, KATAKANA, type KanaGroup } from "../data/kana.ts";
+import { KANJI_N5, type KanjiCategory } from "../data/kanji.ts";
 import { VOCAB_N5, type VocabTheme } from "../data/vocab.ts";
 import { resolveAudioFile } from "./audio-helpers.ts";
 
@@ -18,11 +19,16 @@ export interface Card {
   back: string;
   romaji: string;
   reading?: string;
+  onyomi?: string;
+  kunyomi?: string;
   example?: string;
+  exampleReading?: string;
   exampleId?: string;
+  acceptedRomaji?: string[];
   script?: KanaScript;
   kanaGroup?: KanaGroup;
   theme?: VocabTheme;
+  kanjiCategory?: KanjiCategory;
   level: CardLevel;
   audioKey?: string | null;
   sortOrder: number;
@@ -71,6 +77,25 @@ export const VOCAB_CARDS: Card[] = VOCAB_N5.map((v, i) => ({
   sortOrder: i,
 }));
 
+export const KANJI_CARDS: Card[] = KANJI_N5.map((k, i) => ({
+  id: `kanji-${i + 1}`,
+  type: "kanji",
+  front: k.kanji,
+  back: k.meaningId,
+  romaji: k.romaji,
+  reading: k.exampleReading,
+  onyomi: k.onyomi,
+  kunyomi: k.kunyomi,
+  example: k.example,
+  exampleReading: k.exampleReading,
+  exampleId: k.exampleMeaningId,
+  acceptedRomaji: k.acceptedRomaji,
+  kanjiCategory: k.category,
+  level: "N5",
+  audioKey: resolveAudioFile(k.exampleReading, AUDIO_MANIFEST),
+  sortOrder: i,
+}));
+
 export function getAllCards(): Card[] {
-  return [...HIRAGANA_CARDS, ...KATAKANA_CARDS, ...VOCAB_CARDS];
+  return [...HIRAGANA_CARDS, ...KATAKANA_CARDS, ...VOCAB_CARDS, ...KANJI_CARDS];
 }
