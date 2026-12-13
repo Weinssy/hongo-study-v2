@@ -15,14 +15,14 @@ Platform web latihan hafalan bahasa Jepang berbasis pengulangan terjadwal (SM-2)
 | v2.1 | Migrasi `0003` & `0004`, penutupan 4 celah sinkronisasi, Google OAuth + fallback email/sandi, rebrand **Hongo Study SRS** & tautan pendamping | Live di Vercel |
 | v2.2 | **208 kana lengkap** (46 dasar + 25 dakuten/handakuten + 33 youon per aksara), audio MP3 neural (+ fallback Web Speech API), lencana ke-5 **Kana Lengkap** | Live di Vercel |
 | v2.3 | **100 Kanji N5** (7 kategori, onyomi/kunyomi, contoh kata majemuk + audio), fokus dek di `/belajar`, multi-bacaan kuis Kanji, lencana ke-6 **Kanji N5** | Live di Vercel |
-| **v2.4** | **Ekspansi +50 kosakata N5** (total 150 N5) & **Dek N4** (50 kosakata N4 + 50 kanji N4), **608 berkas audio MP3**, filter **level JLPT (N5/N4)** di `/kartu`, `/belajar`, `/kuis`, lencana ke-7 **Penjelajah N4**, & `seed.sql` **558 kartu** | Selesai di lokal, menunggu seed & deploy |
+| **v2.4** | **Ekspansi +50 kosakata N5** (total 150 N5) & **Dek N4** (50 kosakata N4 + 50 kanji N4), **608 berkas audio MP3**, filter **level JLPT (N5/N4)** di `/kartu`, `/belajar`, `/kuis`, lencana ke-7 **Penjelajah N4**, & `seed.sql` **558 kartu** | Live di Vercel |
 
 Rencana tertulis tiap tahap ada di `docs/superpowers/plans/`.
 
 ## Halaman
 
 - `/` halaman utama dan pintu masuk latihan SRS
-- `/kartu` daftar kartu lengkap (terbuka tanpa login; membaca tabel `cards` Supabase termasuk `theme` saat terhubung, dengan fallback otomatis ke dataset lokal)
+- `/kartu` daftar kartu lengkap (terbuka tanpa login; membaca tabel `cards` Supabase termasuk `theme` dan `level` saat terhubung, dengan fallback otomatis ke dataset lokal)
 - `/belajar` sesi belajar SRS: kartu jatuh tempo, penilaian Lupa/Sulit/Bisa/Gampang, mengikuti `daily_goal` tersinkron
 - `/kuis` kuis 10 soal adaptif + riwayat kuis tersinkron dari `quiz_results`
 - `/dashboard` streak murni dari `review_events` (tanggal lokal), kartu dikuasai, grafik aktivitas 7/30 hari, target harian tersinkron ke `profiles.daily_goal`, lencana
@@ -78,8 +78,8 @@ lib/auth.tsx          konteks auth Supabase (Google OAuth + email/kata sandi)
 lib/site.ts           konstanta identitas ekosistem Hongo Study ↔ Hongo Study SRS
 supabase/migrations/  skema SQL (0001, 0002, 0003, 0004)
 supabase/seed.sql     seed + backfill idempoten katalog kartu
-scripts/              generator seed
-tests/                7 berkas tes logika murni (Node, tanpa framework)
+scripts/              generator seed & audio MP3 (`generate-seed.ts`, `generate-audio.{ts,py}`)
+tests/                8 berkas tes logika murni (Node, tanpa framework)
 docs/ROADMAP.md       keputusan ekosistem dua jalur & peta jalan v2.1–v2.4
 docs/pengumuman-situs-lama.html  snippet banner pendamping untuk portal Hongo Study
 DATA.md               sumber & lisensi dataset
@@ -91,4 +91,4 @@ Seluruh fase v2.1–v2.4 telah selesai; pengembangan lanjutan dapat menambah leb
 
 ## Dataset & lisensi
 
-Lihat `DATA.md`. Singkatnya: kana adalah fakta dasar bahasa (domain publik); 100 kata N5 adalah kata inti pilihan sendiri dengan arti dan contoh yang ditulis sendiri. JLPT tidak menerbitkan daftar kosakata resmi.
+Lihat `DATA.md`. Singkatnya: 208 kana merupakan fakta dasar bahasa (domain publik); 200 kosakata (150 N5 + 50 N4) dan 150 kanji (100 N5 + 50 N4) menggunakan arti serta contoh Bahasa Indonesia yang ditulis dan diaudit untuk ekosistem ini. JLPT tidak menerbitkan daftar kosakata resmi.
