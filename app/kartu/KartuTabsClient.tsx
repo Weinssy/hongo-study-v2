@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { Card } from "@/lib/cards";
+import type { Card, CardLevel } from "@/lib/cards";
 import { KANA_GROUP_LABELS, KANA_GROUP_ORDER, type KanaGroup } from "@/data/kana";
 import type { KanjiCategory } from "@/data/kanji";
 import type { VocabTheme } from "@/data/vocab";
@@ -11,6 +11,23 @@ import AudioButton from "@/app/components/AudioButton";
 import { StudioTabs } from "@/app/components/StudioControls";
 
 type CardTab = "semua" | "kana" | "kosakata" | "kanji";
+
+function buildKartuHref(opts: {
+  level?: CardLevel | null;
+  tema?: VocabTheme | null;
+  kanji?: KanjiCategory | null;
+  tab?: CardTab;
+}): string {
+  const params = new URLSearchParams();
+  if (opts.level) params.set("level", opts.level);
+  if (opts.tema) params.set("tema", opts.tema);
+  if (opts.kanji) params.set("kanji", opts.kanji);
+  if (opts.tab && opts.tab !== "semua" && !opts.tema && !opts.kanji) {
+    params.set("tab", opts.tab);
+  }
+  const qs = params.toString();
+  return qs ? `/kartu?${qs}` : "/kartu";
+}
 
 function KanaCellButton({ card }: { card: Card }) {
   const [playing, setPlaying] = useState(false);
@@ -62,6 +79,7 @@ export default function KartuTabsClient({
   totalVocabCount,
   kanji,
   totalKanjiCount,
+  activeLevel,
   activeTheme,
   themeOrder,
   themeLabels,
@@ -76,6 +94,7 @@ export default function KartuTabsClient({
   totalVocabCount: number;
   kanji: Card[];
   totalKanjiCount: number;
+  activeLevel: CardLevel | null;
   activeTheme: VocabTheme | null;
   themeOrder: VocabTheme[];
   themeLabels: Record<VocabTheme, string>;
@@ -141,7 +160,7 @@ export default function KartuTabsClient({
   const kanjiCount = filteredKanji.length;
   const totalCount = kanaCount + vocabCount + kanjiCount;
 
-  const showKana = tabIndex === 0 || tabIndex === 1;
+  const showKana = (tabIndex === 0 || tabIndex === 1) && (activeLevel !== "N4" || kanaCount > 0);
   const showVocab = tabIndex === 0 || tabIndex === 2;
   const showKanji = tabIndex === 0 || tabIndex === 3;
   const isEmpty =
@@ -160,10 +179,34 @@ export default function KartuTabsClient({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Mis. kya, 学, gaku, atau minum"
+            placeholder="Mis. kya, 学, 準備, atau ramah"
             autoComplete="off"
           />
         </search>
+
+        <nav className="theme-chips" aria-label="Saring berdasarkan level JLPT">
+          <Link
+            href={buildKartuHref({ tema: activeTheme, kanji: activeKanjiCategory })}
+            className={activeLevel === null ? "chip active" : "chip"}
+            aria-current={activeLevel === null ? "page" : undefined}
+          >
+            Semua level
+          </Link>
+          {(["N5", "N4"] as const).map((lvl) => (
+            <Link
+              key={lvl}
+              href={buildKartuHref({
+                level: lvl,
+                tema: activeTheme,
+                kanji: activeKanjiCategory,
+              })}
+              className={activeLevel === lvl ? "chip active" : "chip"}
+              aria-current={activeLevel === lvl ? "page" : undefined}
+            >
+              JLPT {lvl}
+            </Link>
+          ))}
+        </nav>
 
         <StudioTabs
           label="Tampilan kartu"
@@ -182,15 +225,21 @@ export default function KartuTabsClient({
         {isEmpty ? (
           <div className="panel">
             <p>
-              Tidak ada kartu yang cocok dengan filter{" "}
-              {query.trim() ? (
-                <>
-                  kata kunci <strong>{query.trim()}</strong>
-                </>
+              {tabIndex === 1 && activeLevel === "N4" ? (
+                "Materi huruf kana seluruhnya masuk di level JLPT N5."
               ) : (
-                "saat ini"
+                <>
+                  Tidak ada kartu yang cocok dengan filter{" "}
+                  {query.trim() ? (
+                    <>
+                      kata kunci <strong>{query.trim()}</strong>
+                    </>
+                  ) : (
+                    "saat ini"
+                  )}
+                  .
+                </>
               )}
-              .
             </p>
             <div className="session-actions">
               {query.trim() ? (
@@ -203,9 +252,9 @@ export default function KartuTabsClient({
                   Tampilkan semua kana
                 </button>
               ) : null}
-              {activeTheme || activeKanjiCategory ? (
+              {activeLevel || activeTheme || activeKanjiCategory ? (
                 <Link href="/kartu" className="btn">
-                  Tampilkan semua filter
+                  Reset semua filter
                 </Link>
               ) : null}
             </div>
@@ -270,17 +319,17 @@ export default function KartuTabsClient({
         ) : null}
 
         {showVocab ? (
-          <section aria-label="Kosakata JLPT N5">
+          <section aria-label="Kosakata JLPT">
             <div className="kana-section-head">
               <h2>
-                Kosakata JLPT N5 ({filteredVocab.length}
+                Kosakata {activeLevel ? `JLPT ${activeLevel}` : "N5–N4"} ({filteredVocab.length}
                 {activeTheme ? ` dari ${totalVocabCount}` : ""})
               </h2>
             </div>
 
             <nav className="theme-chips" aria-label="Saring kosakata per tema">
               <Link
-                href="/kartu"
+                href={buildKartuHref({ level: activeLevel, tab: "kosakata" })}
                 className={activeTheme === null ? "chip active" : "chip"}
               >
                 Semua tema
@@ -288,7 +337,7 @@ export default function KartuTabsClient({
               {themeOrder.map((t) => (
                 <Link
                   key={t}
-                  href={`/kartu?tema=${t}`}
+                  href={buildKartuHref({ level: activeLevel, tema: t })}
                   className={activeTheme === t ? "chip active" : "chip"}
                   aria-current={activeTheme === t ? "page" : undefined}
                 >
@@ -314,6 +363,11 @@ export default function KartuTabsClient({
                         <span className="reading">{c.romaji}</span>
                       </div>
                       <div className="audio-row">
+                        <span
+                          className={`level-tag${c.level === "N4" ? " level-tag-n4" : ""}`}
+                        >
+                          {c.level}
+                        </span>
                         {c.theme ? (
                           <span className="theme-tag">{themeLabels[c.theme]}</span>
                         ) : null}
@@ -348,17 +402,17 @@ export default function KartuTabsClient({
         ) : null}
 
         {showKanji ? (
-          <section aria-label="Kanji JLPT N5">
+          <section aria-label="Kanji JLPT">
             <div className="kana-section-head">
               <h2>
-                Kanji JLPT N5 ({filteredKanji.length}
+                Kanji {activeLevel ? `JLPT ${activeLevel}` : "N5–N4"} ({filteredKanji.length}
                 {activeKanjiCategory ? ` dari ${totalKanjiCount}` : ""})
               </h2>
             </div>
 
             <nav className="theme-chips" aria-label="Saring kanji per kategori">
               <Link
-                href="/kartu?tab=kanji"
+                href={buildKartuHref({ level: activeLevel, tab: "kanji" })}
                 className={activeKanjiCategory === null ? "chip active" : "chip"}
               >
                 Semua kategori
@@ -366,7 +420,7 @@ export default function KartuTabsClient({
               {kanjiCategoryOrder.map((cat) => (
                 <Link
                   key={cat}
-                  href={`/kartu?kanji=${cat}`}
+                  href={buildKartuHref({ level: activeLevel, kanji: cat })}
                   className={activeKanjiCategory === cat ? "chip active" : "chip"}
                   aria-current={activeKanjiCategory === cat ? "page" : undefined}
                 >
@@ -396,9 +450,16 @@ export default function KartuTabsClient({
                           </div>
                         </div>
                       </div>
-                      {c.kanjiCategory ? (
-                        <span className="theme-tag">{kanjiCategoryLabels[c.kanjiCategory]}</span>
-                      ) : null}
+                      <div className="audio-row">
+                        <span
+                          className={`level-tag${c.level === "N4" ? " level-tag-n4" : ""}`}
+                        >
+                          {c.level}
+                        </span>
+                        {c.kanjiCategory ? (
+                          <span className="theme-tag">{kanjiCategoryLabels[c.kanjiCategory]}</span>
+                        ) : null}
+                      </div>
                     </div>
                     {c.example ? (
                       <div className="vocab-example-row">

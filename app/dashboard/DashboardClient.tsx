@@ -134,9 +134,13 @@ export default function DashboardClient() {
   const todayCount = activity.find((e) => e.date === today)?.count ?? 0;
   const kanaReviewed = Object.keys(progress).filter((id) => id.startsWith("kana-")).length;
   const kanjiReviewed = Object.keys(progress).filter((id) => id.startsWith("kanji-")).length;
+  const n4Reviewed = Object.keys(progress).filter(
+    (id) => id.startsWith("vocab-n4-") || id.startsWith("kanji-n4-"),
+  ).length;
   const badges = evaluateBadges({
     kanaReviewed,
     kanjiReviewed,
+    n4Reviewed,
     streak,
     totalReviews,
     quizSessions,

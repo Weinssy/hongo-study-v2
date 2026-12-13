@@ -7,14 +7,15 @@ Platform web latihan hafalan bahasa Jepang berbasis pengulangan terjadwal (SM-2)
 - Repo: https://github.com/Weinssy/hongo-study-v2
 - Peta jalan ekosistem: [docs/ROADMAP.md](docs/ROADMAP.md)
 
-## Status: v2.3 siap rilis (Dek Kanji N5 — 408 Kartu)
+## Status: v2.4 lengkap (Ekspansi N5 & Dek N4 — 558 Kartu)
 
 | Tahap | Isi | Keadaan |
 | --- | --- | --- |
 | Fase 1–5 | Fondasi Next.js, akun Supabase, SM-2, tema, kuis adaptif, dashboard, redesign Editorial Studio Kyoto | Live di Vercel |
 | v2.1 | Migrasi `0003` & `0004`, penutupan 4 celah sinkronisasi, Google OAuth + fallback email/sandi, rebrand **Hongo Study SRS** & tautan pendamping | Live di Vercel |
-| v2.2 | **208 kana lengkap** (46 dasar + 25 dakuten/handakuten + 33 youon per aksara), **298 klip audio MP3 neural** (+ fallback Web Speech API), lencana ke-5 **Kana Lengkap** | Live di Vercel |
-| **v2.3** | **100 Kanji N5** (7 kategori, onyomi/kunyomi, contoh kata majemuk + audio dari v1), fokus dek di `/belajar`, multi-bacaan kuis Kanji, lencana ke-6 **Kanji N5**, & `seed.sql` 408 kartu | Selesai di lokal, menunggu seed & deploy |
+| v2.2 | **208 kana lengkap** (46 dasar + 25 dakuten/handakuten + 33 youon per aksara), audio MP3 neural (+ fallback Web Speech API), lencana ke-5 **Kana Lengkap** | Live di Vercel |
+| v2.3 | **100 Kanji N5** (7 kategori, onyomi/kunyomi, contoh kata majemuk + audio), fokus dek di `/belajar`, multi-bacaan kuis Kanji, lencana ke-6 **Kanji N5** | Live di Vercel |
+| **v2.4** | **Ekspansi +50 kosakata N5** (total 150 N5) & **Dek N4** (50 kosakata N4 + 50 kanji N4), **608 berkas audio MP3**, filter **level JLPT (N5/N4)** di `/kartu`, `/belajar`, `/kuis`, lencana ke-7 **Penjelajah N4**, & `seed.sql` **558 kartu** | Selesai di lokal, menunggu seed & deploy |
 
 Rencana tertulis tiap tahap ada di `docs/superpowers/plans/`.
 
@@ -50,7 +51,7 @@ Jalankan file SQL berikut di SQL Editor Supabase secara berurutan:
 2. `supabase/migrations/0002_fase3_4.sql` (tabel `review_events` dan `quiz_results` + RLS)
 3. `supabase/migrations/0003_v2_1_sync_and_schema.sql` (kolom `cards.theme`, `cards.level`, `cards.audio_key` nullable, dukungan tipe `'kanji'`, `profiles.daily_goal`, dan `handle_new_user` untuk metadata Google OAuth)
 4. `supabase/migrations/0004_grant_api_roles.sql` (izin `GRANT` eksplisit role `anon`/`authenticated` untuk Data API agar project Supabase baru tidak mengembalikan error `42501`)
-5. `supabase/seed.sql` (408 kartu + backfill `theme`, `level`, & `audio_key` secara idempoten tanpa mengubah UUID `cards.id`)
+5. `supabase/seed.sql` (558 kartu + backfill `theme`, `level`, & `audio_key` secara idempoten tanpa mengubah UUID `cards.id`)
 
 `supabase/seed.sql` dihasilkan oleh `node scripts/generate-seed.ts` dari `data/`; jangan edit `seed.sql` dengan tangan.
 
@@ -84,9 +85,9 @@ docs/pengumuman-situs-lama.html  snippet banner pendamping untuk portal Hongo St
 DATA.md               sumber & lisensi dataset
 ```
 
-## Cakupan konten berikutnya (lihat `docs/ROADMAP.md`)
+## Peta jalan & tahap lanjutan (lihat `docs/ROADMAP.md`)
 
-- **v2.4**: Ekspansi kosakata N5 & dek N4 + filter level JLPT
+Seluruh fase v2.1–v2.4 telah selesai; pengembangan lanjutan dapat menambah lebih banyak dek N4/N3 setelah evaluasi pemakaian nyata.
 
 ## Dataset & lisensi
 

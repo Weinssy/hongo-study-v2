@@ -76,16 +76,15 @@ export default function TentangPage() {
           </section>
 
           <section className="article-section">
-            <h2>Cakupan materi saat ini &amp; tahap berikutnya</h2>
+            <h2>Cakupan materi saat ini</h2>
             <p>
               Saat ini {SITE_NAME} mencakup 104 hiragana (46 dasar gojuuon, 25
-              dakuten/handakuten, 33 youon), 104 katakana, 100 kosakata JLPT N5
-              bertema, dan 100 Kanji dasar N5 dalam 7 kategori — total 408 kartu
-              lengkap dengan audio pelafalan neural (fallback suara perangkat).
-              Pada pembaruan berikutnya (v2.4) akan ditambahkan perluasan
-              kosakata N5 dan dek N4 beserta filter level JLPT, sementara materi
-              tata bahasa panjang, roleplay, dan lab 3D tetap hidup di portal
-              pendamping{" "}
+              dakuten/handakuten, 33 youon), 104 katakana, 200 kosakata bertema
+              (150 JLPT N5 + 50 JLPT N4), serta 150 Kanji dalam 7 kategori (100
+              JLPT N5 + 50 JLPT N4) — total 558 kartu lengkap dengan audio
+              pelafalan neural (fallback suara perangkat) dan penyaring level
+              JLPT N5/N4. Materi tata bahasa panjang, roleplay percakapan, dan
+              lab visual 3D tetap hidup di portal pendamping{" "}
               <a href={COMPANION_URL} target="_blank" rel="noopener noreferrer">
                 Hongo Study ↗
               </a>

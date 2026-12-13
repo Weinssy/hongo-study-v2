@@ -226,21 +226,93 @@ const RAW_KANJI: ReadonlyArray<RawKanjiRow> = [
   ["多", "タ", "おお(い)", "Banyak", "多い", "おおい", "banyak", "aksi"],
 ];
 
-export const KANJI_N5: KanjiEntry[] = RAW_KANJI.map(
-  ([kanji, onyomi, kunyomi, meaningId, example, exampleReading, exampleMeaningId, category]) => {
-    const acceptedRomaji = kanjiAcceptedRomaji(onyomi, kunyomi);
-    return {
-      kanji,
-      onyomi,
-      kunyomi,
-      meaningId,
-      example,
-      exampleReading,
-      exampleMeaningId,
-      exampleRomaji: kanaToRomaji(exampleReading),
-      romaji: acceptedRomaji[0] ?? kanaToRomaji(exampleReading),
-      acceptedRomaji,
-      category,
-    };
-  },
-);
+// Dek Kanji JLPT N4 — 50 kanji inti di luar 100 Kanji N5, mencakup semua 7 kategori.
+const RAW_KANJI_N4: ReadonlyArray<RawKanjiRow> = [
+  // Angka & Satuan (4)
+  ["回", "カイ", "まわ(る)", "Putaran / Kali", "今回", "こんかい", "kali ini", "angka"],
+  ["度", "ド", "たび", "Derajat / Kali", "今度", "こんど", "lain kali", "angka"],
+  ["番", "バン", "—", "Nomor / Giliran", "一番", "いちばん", "nomor satu / paling", "angka"],
+  ["倍", "バイ", "—", "Kali lipat", "二倍", "にばい", "dua kali lipat", "angka"],
+
+  // Waktu & Musim (7)
+  ["朝", "チョウ", "あさ", "Pagi", "今朝", "けさ", "pagi ini", "waktu"],
+  ["昼", "チュウ", "ひる", "Siang", "昼ご飯", "ひるごはん", "makan siang", "waktu"],
+  ["夜", "ヤ", "よる", "Malam", "今夜", "こんや", "malam ini", "waktu"],
+  ["春", "シュン", "はる", "Musim semi", "春休み", "はるやすみ", "libur musim semi", "waktu"],
+  ["夏", "カ", "なつ", "Musim panas", "夏休み", "なつやすみ", "libur musim panas", "waktu"],
+  ["秋", "シュウ", "あき", "Musim gugur", "秋風", "あきかぜ", "angin musim gugur", "waktu"],
+  ["冬", "トウ", "ふゆ", "Musim dingin", "冬休み", "ふゆやすみ", "libur musim dingin", "waktu"],
+
+  // Orang & Keluarga (7)
+  ["家", "カ・ケ", "いえ・や", "Rumah / Keluarga", "家族", "かぞく", "keluarga", "orang"],
+  ["族", "ゾク", "—", "Suku / Keluarga", "親族", "しんぞく", "kerabat", "orang"],
+  ["兄", "ケイ・キョウ", "あに", "Kakak laki-laki", "お兄さん", "おにいさん", "kakak laki-laki (sopan)", "orang"],
+  ["姉", "シ", "あね", "Kakak perempuan", "お姉さん", "おねえさん", "kakak perempuan (sopan)", "orang"],
+  ["弟", "テイ・ダイ", "おとうと", "Adik laki-laki", "兄弟", "きょうだい", "saudara kandung", "orang"],
+  ["妹", "マイ", "いもうと", "Adik perempuan", "姉妹", "しまい", "saudara perempuan", "orang"],
+  ["医", "イ", "—", "Dokter / Medis", "医者", "いしゃ", "dokter", "orang"],
+
+  // Tubuh & Alam (7)
+  ["体", "タイ", "からだ", "Tubuh / Badan", "体育", "たいいく", "pendidikan jasmani", "tubuh"],
+  ["頭", "トウ・ズ", "あたま", "Kepala", "頭痛", "ずつう", "sakit kepala", "tubuh"],
+  ["顔", "ガン", "かお", "Wajah", "笑顔", "えがお", "wajah tersenyum", "tubuh"],
+  ["心", "シン", "こころ", "Hati / Pikiran", "安心", "あんしん", "tenang / lega", "tubuh"],
+  ["声", "セイ", "こえ", "Suara", "大声", "おおごえ", "suara keras", "tubuh"],
+  ["海", "カイ", "うみ", "Laut", "海外", "かいがい", "luar negeri", "tubuh"],
+  ["風", "フウ", "かぜ", "Angin / Gaya", "台風", "たいふう", "angin topan", "tubuh"],
+
+  // Arah, Jarak & Sifat Ruang (6)
+  ["近", "キン", "ちか(い)", "Dekat", "最近", "さいきん", "akhir-akhir ini", "arah"],
+  ["遠", "エン", "とお(い)", "Jauh", "遠足", "えんそく", "karyawisata", "arah"],
+  ["広", "コウ", "ひろ(い)", "Luas", "広場", "ひろば", "lapangan / alun-alun", "arah"],
+  ["通", "ツウ", "とお(る)・かよ(う)", "Melewati / Rutin", "交通", "こうつう", "lalu lintas", "arah"],
+  ["強", "キョウ", "つよ(い)", "Kuat", "勉強", "べんきょう", "belajar", "arah"],
+  ["重", "ジュウ", "おも(い)・かさ(ねる)", "Berat / Bertumpuk", "重要", "じゅうよう", "penting", "arah"],
+
+  // Tempat & Wilayah (7)
+  ["室", "シツ", "むろ", "Ruangan", "教室", "きょうしつ", "ruang kelas", "tempat"],
+  ["館", "カン", "やかた", "Gedung", "図書館", "としょかん", "perpustakaan", "tempat"],
+  ["院", "イン", "—", "Lembaga / RS", "病院", "びょういん", "rumah sakit", "tempat"],
+  ["町", "チョウ", "まち", "Kota kecil", "町中", "まちなか", "pusat kota", "tempat"],
+  ["村", "ソン", "むら", "Desa", "村人", "むらびと", "penduduk desa", "tempat"],
+  ["京", "キョウ", "みやこ", "Ibu kota", "京都", "きょうと", "Kyoto", "tempat"],
+  ["都", "ト・ツ", "みやこ", "Metropolis / Ibu kota", "都合", "つごう", "keadaan / jadwal", "tempat"],
+
+  // Kata Kerja & Aktivitas (12)
+  ["思", "シ", "おも(う)", "Berpikir / Merasa", "思い出", "おもいで", "kenangan", "aksi"],
+  ["知", "チ", "し(る)", "Mengetahui", "知識", "ちしき", "pengetahuan", "aksi"],
+  ["考", "コウ", "かんが(える)", "Memikirkan", "考え", "かんがえ", "gagasan / pikiran", "aksi"],
+  ["教", "キョウ", "おし(える)", "Mengajar", "教師", "きょうし", "guru", "aksi"],
+  ["作", "サク", "つく(る)", "Membuat", "作文", "さくぶん", "karangan", "aksi"],
+  ["使", "シ", "つか(う)", "Menggunakan", "大使館", "たいしかん", "kedutaan besar", "aksi"],
+  ["待", "タイ", "ま(つ)", "Menunggu", "招待", "しょうたい", "undangan", "aksi"],
+  ["歩", "ホ", "ある(く)", "Berjalan kaki", "散歩", "さんぽ", "jalan-jalan", "aksi"],
+  ["走", "ソウ", "はし(る)", "Berlari", "競走", "きょうそう", "lomba lari", "aksi"],
+  ["起", "キ", "お(きる)", "Bangun / Terjadi", "早起き", "はやおき", "bangun pagi", "aksi"],
+  ["買", "バイ", "か(う)", "Membeli", "買い物", "かいもの", "belanja", "aksi"],
+  ["開", "カイ", "あ(く)・ひら(く)", "Membuka", "開始", "かいし", "mulai / pembukaan", "aksi"],
+];
+
+function mapKanjiRows(rows: ReadonlyArray<RawKanjiRow>): KanjiEntry[] {
+  return rows.map(
+    ([kanji, onyomi, kunyomi, meaningId, example, exampleReading, exampleMeaningId, category]) => {
+      const acceptedRomaji = kanjiAcceptedRomaji(onyomi, kunyomi);
+      return {
+        kanji,
+        onyomi,
+        kunyomi,
+        meaningId,
+        example,
+        exampleReading,
+        exampleMeaningId,
+        exampleRomaji: kanaToRomaji(exampleReading),
+        romaji: acceptedRomaji[0] ?? kanaToRomaji(exampleReading),
+        acceptedRomaji,
+        category,
+      };
+    },
+  );
+}
+
+export const KANJI_N5: KanjiEntry[] = mapKanjiRows(RAW_KANJI);
+export const KANJI_N4: KanjiEntry[] = mapKanjiRows(RAW_KANJI_N4);

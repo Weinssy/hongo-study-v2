@@ -11,9 +11,15 @@ import {
   KATAKANA_DAKUTEN,
   KATAKANA_YOUON,
 } from "../data/kana.ts";
-import { VOCAB_N5 } from "../data/vocab.ts";
-import { KANJI_CATEGORY_ORDER, KANJI_N5 } from "../data/kanji.ts";
-import { getAllCards, KANJI_CARDS } from "../lib/cards.ts";
+import { THEME_ORDER, VOCAB_N4, VOCAB_N5 } from "../data/vocab.ts";
+import { KANJI_CATEGORY_ORDER, KANJI_N4, KANJI_N5 } from "../data/kanji.ts";
+import {
+  getAllCards,
+  KANJI_CARDS,
+  KANJI_N4_CARDS,
+  VOCAB_CARDS,
+  VOCAB_N4_CARDS,
+} from "../lib/cards.ts";
 
 let checks = 0;
 function ok(cond: boolean, msg: string) {
@@ -61,13 +67,24 @@ ok(HIRAGANA[0].char === "あ" && HIRAGANA[0].romaji === "a", "hiragana[0] harus 
 ok(HIRAGANA[45].char === "ん" && HIRAGANA[45].romaji === "n", "hiragana[45] harus ん/n");
 ok(KATAKANA[0].char === "ア" && KATAKANA[45].char === "ン", "katakana dasar harus mulai ア dan berakhir ン");
 
-// --- Kartu gabungan: 408 unik tanpa tabrakan id (104+104 kana + 100 vocab + 100 kanji) ---
+// --- Kartu gabungan: 558 unik tanpa tabrakan id (208 kana + 200 vocab + 150 kanji) ---
 const allCards = getAllCards();
-ok(allCards.length === 408, `total kartu harus 408, dapat ${allCards.length}`);
-ok(new Set(allCards.map((c) => c.id)).size === 408, "ada Card.id yang bertabrakan");
+ok(allCards.length === 558, `total kartu harus 558, dapat ${allCards.length}`);
+ok(new Set(allCards.map((c) => c.id)).size === 558, "ada Card.id yang bertabrakan");
 ok(allCards.some((c) => c.id === "kana-h-a") && allCards.some((c) => c.id === "kana-k-n"), "ID kartu dasar lama harus tetap utuh");
-ok(KANJI_CARDS.length === 100, `KANJI_CARDS harus 100, dapat ${KANJI_CARDS.length}`);
-ok(KANJI_CARDS.every((c) => c.id.startsWith("kanji-") && c.type === "kanji"), "KANJI_CARDS harus bertipe kanji dan ID kanji-*");
+ok(allCards.some((c) => c.id === "vocab-1") && allCards.some((c) => c.id === "kanji-1"), "ID vocab/kanji lama harus tetap utuh");
+ok(VOCAB_CARDS.length === 150, `VOCAB_CARDS N5 harus 150, dapat ${VOCAB_CARDS.length}`);
+ok(VOCAB_N4_CARDS.length === 50, `VOCAB_N4_CARDS harus 50, dapat ${VOCAB_N4_CARDS.length}`);
+ok(KANJI_CARDS.length === 100, `KANJI_CARDS N5 harus 100, dapat ${KANJI_CARDS.length}`);
+ok(KANJI_N4_CARDS.length === 50, `KANJI_N4_CARDS harus 50, dapat ${KANJI_N4_CARDS.length}`);
+ok(
+  VOCAB_N4_CARDS.every((c) => c.id.startsWith("vocab-n4-") && c.level === "N4"),
+  "VOCAB_N4_CARDS harus ber-ID vocab-n4-* dan level N4",
+);
+ok(
+  KANJI_N4_CARDS.every((c) => c.id.startsWith("kanji-n4-") && c.level === "N4"),
+  "KANJI_N4_CARDS harus ber-ID kanji-n4-* dan level N4",
+);
 
 const jiCards = allCards.filter((c) => c.type === "kana" && c.script === "hiragana" && c.romaji === "ji");
 ok(jiCards.length === 2 && new Set(jiCards.map((c) => c.id)).size === 2, "じ dan ぢ harus sama romaji 'ji' tapi ID berbeda");
@@ -75,18 +92,26 @@ ok(jiCards.length === 2 && new Set(jiCards.map((c) => c.id)).size === 2, "じ da
 const zuCards = allCards.filter((c) => c.type === "kana" && c.script === "hiragana" && c.romaji === "zu");
 ok(zuCards.length === 2 && new Set(zuCards.map((c) => c.id)).size === 2, "ず dan づ harus sama romaji 'zu' tapi ID berbeda");
 
-// --- Kosakata: tepat 100 ---
-ok(VOCAB_N5.length === 100, `kosakata harus 100, dapat ${VOCAB_N5.length}`);
+// --- Kosakata: 150 N5 + 50 N4 = 200 unik, semua tema terisi di kedua level ---
+ok(VOCAB_N5.length === 150, `kosakata N5 harus 150, dapat ${VOCAB_N5.length}`);
+ok(VOCAB_N4.length === 50, `kosakata N4 harus 50, dapat ${VOCAB_N4.length}`);
 
-// --- Kosakata: tidak ada japanese duplikat ---
+const allVocabEntries = [...VOCAB_N5, ...VOCAB_N4];
 ok(
-  new Set(VOCAB_N5.map((v) => v.japanese)).size === 100,
-  "ada kosakata japanese duplikat",
+  new Set(allVocabEntries.map((v) => v.japanese)).size === 200,
+  "ada kosakata japanese duplikat di antara N5 dan N4",
+);
+ok(
+  THEME_ORDER.every((t) => VOCAB_N5.some((v) => v.theme === t)),
+  "setiap tema harus terisi di VOCAB_N5",
+);
+ok(
+  THEME_ORDER.every((t) => VOCAB_N4.some((v) => v.theme === t)),
+  "setiap tema harus terisi di VOCAB_N4",
 );
 
-// --- Kosakata: semua kolom wajib terisi ---
 ok(
-  VOCAB_N5.every(
+  allVocabEntries.every(
     (v) =>
       v.japanese.length > 0 &&
       v.reading.length > 0 &&
@@ -98,20 +123,25 @@ ok(
   "ada entri kosakata dengan kolom kosong",
 );
 
-// --- Kosakata: romaji hanya huruf latin kecil + apostrof ---
 ok(
-  VOCAB_N5.every((v) => /^[a-z']+$/.test(v.romaji)),
+  allVocabEntries.every((v) => /^[a-z']+$/.test(v.romaji)),
   "ada romaji kosakata dengan karakter tak terduga",
 );
 
-// --- Kanji N5: tepat 100, 7 kategori terisi, bacaan romaji valid ---
+// --- Kanji: 100 N5 + 50 N4 = 150 unik, 7 kategori terisi di kedua level ---
 ok(KANJI_N5.length === 100, `kanji N5 harus 100, dapat ${KANJI_N5.length}`);
-ok(new Set(KANJI_N5.map((k) => k.kanji)).size === 100, "ada karakter kanji duplikat");
+ok(KANJI_N4.length === 50, `kanji N4 harus 50, dapat ${KANJI_N4.length}`);
+const allKanjiEntries = [...KANJI_N5, ...KANJI_N4];
+ok(new Set(allKanjiEntries.map((k) => k.kanji)).size === 150, "ada karakter kanji duplikat di antara N5 dan N4");
 ok(KANJI_CATEGORY_ORDER.length === 7, "harus ada 7 kategori kanji");
+ok(
+  KANJI_CATEGORY_ORDER.every((cat) => KANJI_N4.some((k) => k.category === cat)),
+  "setiap kategori kanji harus terisi di KANJI_N4",
+);
 {
   const validCats = new Set<string>(KANJI_CATEGORY_ORDER);
   const seenCats = new Set<string>();
-  for (const k of KANJI_N5) {
+  for (const k of allKanjiEntries) {
     ok(validCats.has(k.category), `kategori kanji tidak dikenal: ${k.category}`);
     seenCats.add(k.category);
     ok(
@@ -137,4 +167,4 @@ ok(KANJI_CATEGORY_ORDER.length === 7, "harus ada 7 kategori kanji");
   ok(seenCats.size === 7, "semua 7 kategori kanji harus terisi");
 }
 
-console.log(`PASS — ${checks} kelompok assertion lolos (kana 104+104, kosakata 100, kanji 100)`);
+console.log(`PASS — ${checks} kelompok assertion lolos (kana 104+104, kosakata 150+50, kanji 100+50)`);

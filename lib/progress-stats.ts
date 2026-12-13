@@ -99,6 +99,7 @@ export interface BadgeStatus {
 export interface BadgeInput {
   kanaReviewed: number;
   kanjiReviewed?: number;
+  n4Reviewed?: number;
   streak: number;
   totalReviews: number;
   quizSessions: number;
@@ -123,6 +124,12 @@ export function evaluateBadges(input: BadgeInput): BadgeStatus[] {
       label: "Kanji N5",
       description: "Menilai seluruh 100 kartu kanji N5 minimal satu kali.",
       earned: (input.kanjiReviewed ?? 0) >= 100,
+    },
+    {
+      id: "n4-mulai",
+      label: "Penjelajah N4",
+      description: "Menilai minimal 25 kartu materi JLPT N4 di sesi belajar.",
+      earned: (input.n4Reviewed ?? 0) >= 25,
     },
     {
       id: "streak-7",

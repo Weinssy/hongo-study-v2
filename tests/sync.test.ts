@@ -275,6 +275,28 @@ eq(clampDailyTarget(Number.NaN), 10, "NaN jatuh ke default 10");
   eq(kanjiRes.cards[2].id, "kanji-1", "kanji id lokal dipetakan");
   eq(kanjiRes.cards[2].kanjiCategory, "angka", "kategori kanji dibaca dari theme DB");
   eq(kanjiRes.cards[2].onyomi, "イチ", "onyomi kanji dipasangkan dari metadata lokal");
+
+  // 5. Level N4 dari DB dipertahankan
+  const n4Mapped = mapDbCardRows(
+    [
+      {
+        id: "uuid-n4",
+        type: "vocab",
+        front: "準備",
+        back: "persiapan",
+        romaji: "junbi",
+        example: "旅行の準備をします。",
+        example_id: "Saya menyiapkan perjalanan.",
+        script: null,
+        theme: "kegiatan",
+        level: "N4",
+        audio_key: "junbi.mp3",
+        sort_order: 0,
+      },
+    ],
+    localWithKanji,
+  );
+  eq(n4Mapped[0].level, "N4", "level N4 dipertahankan dari DB");
 }
 
 console.log(`PASS: ${checks} kelompok assertion lolos (sinkronisasi v2.1)`);

@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { HIRAGANA, KATAKANA } from "../data/kana.ts";
-import { KANJI_N5 } from "../data/kanji.ts";
-import { VOCAB_N5 } from "../data/vocab.ts";
+import { KANJI_N4, KANJI_N5 } from "../data/kanji.ts";
+import { VOCAB_N4, VOCAB_N5 } from "../data/vocab.ts";
 
 let checks = 0;
 function ok(cond: boolean, msg: string) {
@@ -44,7 +44,13 @@ ok(!/set\s+id\s*=/i.test(migrationSql), "0003 tidak boleh mengubah cards.id");
 // --- seed.sql: idempoten (INSERT + UPDATE backfill tanpa menyentuh id) ---
 const seedPath = new URL("../supabase/seed.sql", import.meta.url);
 const seedSql = readFileSync(seedPath, "utf8");
-const expectedTotal = HIRAGANA.length + KATAKANA.length + VOCAB_N5.length + KANJI_N5.length;
+const expectedTotal =
+  HIRAGANA.length +
+  KATAKANA.length +
+  VOCAB_N5.length +
+  VOCAB_N4.length +
+  KANJI_N5.length +
+  KANJI_N4.length;
 
 const insertMatches = seedSql.match(/^insert into public\.cards\b/gim) ?? [];
 const updateMatches = seedSql.match(/^update public\.cards\b/gim) ?? [];
@@ -61,7 +67,7 @@ ok(/\.mp3'/i.test(seedSql), "seed.sql harus mengisi audio_key (.mp3) pada v2.2")
 ok(!/set\s+id\s*=/i.test(seedSql), "seed.sql tidak boleh mengubah cards.id");
 
 // Pastikan seluruh tema kosakata muncul di seed.sql
-for (const v of VOCAB_N5) {
+for (const v of [...VOCAB_N5, ...VOCAB_N4]) {
   const escapedFront = v.japanese.replace(/'/g, "''");
   ok(
     seedSql.includes(`'${escapedFront}'`) && seedSql.includes(`theme = '${v.theme}'`),
@@ -69,12 +75,18 @@ for (const v of VOCAB_N5) {
   );
 }
 
-for (const k of KANJI_N5) {
+for (const k of [...KANJI_N5, ...KANJI_N4]) {
   ok(
     seedSql.includes(`'${k.kanji}'`) && seedSql.includes(`theme = '${k.category}'`),
     `seed.sql harus mengisi theme '${k.category}' untuk kanji '${k.kanji}'`,
   );
 }
+
+const n4UpdateMatches = seedSql.match(/level = 'N4'/g) ?? [];
+ok(
+  n4UpdateMatches.length === VOCAB_N4.length + KANJI_N4.length,
+  `seed.sql harus memiliki ${VOCAB_N4.length + KANJI_N4.length} backfill level N4, dapat ${n4UpdateMatches.length}`,
+);
 
 // --- 0004: grant eksplisit role Data API agar project baru tidak kena 42501 ---
 const grantPath = new URL("../supabase/migrations/0004_grant_api_roles.sql", import.meta.url);

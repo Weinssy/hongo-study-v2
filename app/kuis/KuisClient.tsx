@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { getAllCards, type Card } from "@/lib/cards";
+import { getAllCards, type Card, type CardLevel } from "@/lib/cards";
 import { KANA_GROUP_LABELS, KANA_GROUP_ORDER, type KanaGroup } from "@/data/kana";
 import {
   KANJI_CATEGORY_LABELS,
@@ -41,7 +41,7 @@ const MODE_LABELS: Record<QuizMode, string> = {
   campuran: "Campuran",
   kana: "Kana saja",
   kosakata: "Kosakata saja",
-  kanji: "Kanji N5 saja",
+  kanji: "Kanji saja",
 };
 
 function toPoolItem(card: Card): QuizPoolItem {
@@ -59,6 +59,7 @@ export default function KuisClient() {
   const { user, loading: authLoading } = useAuth();
   const [phase, setPhase] = useState<Phase>("setup");
   const [mode, setMode] = useState<QuizMode>("campuran");
+  const [levelFilter, setLevelFilter] = useState<"" | CardLevel>("");
   const [kanaGroup, setKanaGroup] = useState<"" | KanaGroup>("");
   const [kanjiCategory, setKanjiCategory] = useState<"" | KanjiCategory>("");
   const [theme, setTheme] = useState<string>("");
@@ -91,16 +92,18 @@ export default function KuisClient() {
     if (mode === "kana") {
       cards = all.filter((c) => c.type === "kana");
       if (kanaGroup) cards = cards.filter((c) => c.kanaGroup === kanaGroup);
-    }
-    if (mode === "kosakata") cards = all.filter((c) => c.type === "vocab");
-    if (mode === "kanji") {
-      cards = all.filter((c) => c.type === "kanji");
-      if (kanjiCategory) cards = cards.filter((c) => c.kanjiCategory === kanjiCategory);
-    }
-    if ((mode === "campuran" || mode === "kosakata") && theme) {
-      const t = theme as VocabTheme;
-      cards = cards.filter((c) => c.type !== "vocab" || c.theme === t);
-      if (mode === "kosakata") cards = cards.filter((c) => c.theme === t);
+    } else {
+      if (levelFilter) cards = cards.filter((c) => c.level === levelFilter);
+      if (mode === "kosakata") cards = cards.filter((c) => c.type === "vocab");
+      if (mode === "kanji") {
+        cards = cards.filter((c) => c.type === "kanji");
+        if (kanjiCategory) cards = cards.filter((c) => c.kanjiCategory === kanjiCategory);
+      }
+      if ((mode === "campuran" || mode === "kosakata") && theme) {
+        const t = theme as VocabTheme;
+        cards = cards.filter((c) => c.type !== "vocab" || c.theme === t);
+        if (mode === "kosakata") cards = cards.filter((c) => c.theme === t);
+      }
     }
     const pool = cards.map(toPoolItem);
     if (pool.length === 0) {
@@ -177,6 +180,7 @@ export default function KuisClient() {
         savedRef.current = true;
         const label =
           MODE_LABELS[mode] +
+          (mode !== "kana" && levelFilter ? ` (${levelFilter})` : "") +
           (mode === "kana" && kanaGroup ? `, ${KANA_GROUP_LABELS[kanaGroup]}` : "") +
           (mode === "kanji" && kanjiCategory ? `, ${KANJI_CATEGORY_LABELS[kanjiCategory]}` : "") +
           ((mode === "campuran" || mode === "kosakata") && theme
@@ -447,38 +451,54 @@ export default function KuisClient() {
               ))}
             </select>
           </div>
-        ) : mode === "kanji" ? (
-          <div className="field">
-            <label htmlFor="quiz-kanji-cat">Kategori kanji</label>
-            <select
-              id="quiz-kanji-cat"
-              value={kanjiCategory}
-              onChange={(e) => setKanjiCategory(e.target.value as "" | KanjiCategory)}
-            >
-              <option value="">Semua kategori Kanji N5</option>
-              {KANJI_CATEGORY_ORDER.map((cat) => (
-                <option key={cat} value={cat}>
-                  {KANJI_CATEGORY_LABELS[cat]}
-                </option>
-              ))}
-            </select>
-          </div>
         ) : (
-          <div className="field">
-            <label htmlFor="quiz-theme">Tema kosakata</label>
-            <select
-              id="quiz-theme"
-              value={theme}
-              onChange={(e) => setTheme(e.target.value)}
-            >
-              <option value="">Semua tema</option>
-              {THEME_ORDER.map((t) => (
-                <option key={t} value={t}>
-                  {THEME_LABELS[t]}
-                </option>
-              ))}
-            </select>
-          </div>
+          <>
+            <div className="field">
+              <label htmlFor="quiz-level">Level JLPT</label>
+              <select
+                id="quiz-level"
+                value={levelFilter}
+                onChange={(e) => setLevelFilter(e.target.value as "" | CardLevel)}
+              >
+                <option value="">Semua level (N5 + N4)</option>
+                <option value="N5">JLPT N5 saja</option>
+                <option value="N4">JLPT N4 saja</option>
+              </select>
+            </div>
+            {mode === "kanji" ? (
+              <div className="field">
+                <label htmlFor="quiz-kanji-cat">Kategori kanji</label>
+                <select
+                  id="quiz-kanji-cat"
+                  value={kanjiCategory}
+                  onChange={(e) => setKanjiCategory(e.target.value as "" | KanjiCategory)}
+                >
+                  <option value="">Semua kategori Kanji</option>
+                  {KANJI_CATEGORY_ORDER.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {KANJI_CATEGORY_LABELS[cat]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div className="field">
+                <label htmlFor="quiz-theme">Tema kosakata</label>
+                <select
+                  id="quiz-theme"
+                  value={theme}
+                  onChange={(e) => setTheme(e.target.value)}
+                >
+                  <option value="">Semua tema</option>
+                  {THEME_ORDER.map((t) => (
+                    <option key={t} value={t}>
+                      {THEME_LABELS[t]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </>
         )}
 
         {startError ? (

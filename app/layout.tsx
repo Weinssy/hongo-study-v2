@@ -24,7 +24,7 @@ const notoSansJp = Noto_Sans_JP({
 export const metadata: Metadata = {
   title: `${SITE_NAME}: Latihan Bahasa Jepang Terjadwal`,
   description:
-    "Platform latihan hafalan bahasa Jepang (208 kana lengkap, 100 kosakata N5, 100 kanji N5, audio pelafalan) dengan pengulangan terjadwal SM-2, kuis adaptif, dan dashboard progres — pendamping resmi portal Hongo Study.",
+    "Platform latihan hafalan bahasa Jepang (208 kana lengkap, 200 kosakata N5–N4, 150 kanji N5–N4, audio pelafalan) dengan pengulangan terjadwal SM-2, kuis adaptif, dan dashboard progres — pendamping resmi portal Hongo Study.",
 };
 
 const COLOR_SCHEME_INIT = `try{var s=localStorage.getItem("hongo-color-scheme");if(s==="light"||s==="dark"){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute("content",s);}}catch(e){}`;

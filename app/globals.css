@@ -1817,7 +1817,26 @@ a:hover {
 }
 
 .study-deck-bar {
+  display: grid;
+  gap: 0.75rem;
   margin-block-end: 1.15rem;
+}
+
+.level-tag {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--indigo);
+  background: var(--bg-subtle);
+}
+
+.level-tag-n4 {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .vocab-list {

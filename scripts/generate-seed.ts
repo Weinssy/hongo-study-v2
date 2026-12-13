@@ -7,8 +7,8 @@
 import { writeFileSync } from "node:fs";
 import { AUDIO_MANIFEST } from "../data/audio-manifest.ts";
 import { HIRAGANA, KATAKANA } from "../data/kana.ts";
-import { KANJI_N5 } from "../data/kanji.ts";
-import { VOCAB_N5 } from "../data/vocab.ts";
+import { KANJI_N4, KANJI_N5 } from "../data/kanji.ts";
+import { VOCAB_N4, VOCAB_N5 } from "../data/vocab.ts";
 import { resolveAudioFile } from "../lib/audio-helpers.ts";
 
 function sqlText(value: string | null): string {
@@ -43,12 +43,18 @@ function upsertStatements(
   ].join("\n");
 }
 
-const totalCount = HIRAGANA.length + KATAKANA.length + VOCAB_N5.length + KANJI_N5.length;
+const totalCount =
+  HIRAGANA.length +
+  KATAKANA.length +
+  VOCAB_N5.length +
+  VOCAB_N4.length +
+  KANJI_N5.length +
+  KANJI_N4.length;
 const lines: string[] = [
   "-- Hongo Study SRS: seed katalog kartu (dihasilkan oleh scripts/generate-seed.ts)",
   "-- Jalankan di Supabase SQL Editor SETELAH 0001..0004.",
   "-- Aman dijalankan berulang: insert dijaga where not exists, update hanya mem-backfill metadata tanpa mengubah cards.id.",
-  `-- Isi: ${HIRAGANA.length} hiragana + ${KATAKANA.length} katakana + ${VOCAB_N5.length} kosakata + ${KANJI_N5.length} kanji N5 = ${totalCount} kartu.`,
+  `-- Isi: ${HIRAGANA.length} hiragana + ${KATAKANA.length} katakana + ${VOCAB_N5.length} kosakata N5 + ${VOCAB_N4.length} kosakata N4 + ${KANJI_N5.length} kanji N5 + ${KANJI_N4.length} kanji N4 = ${totalCount} kartu.`,
   "",
 ];
 
@@ -103,6 +109,23 @@ VOCAB_N5.forEach((v, i) => {
     ),
   );
 });
+VOCAB_N4.forEach((v, i) => {
+  lines.push(
+    upsertStatements(
+      "vocab",
+      v.japanese,
+      v.meaningId,
+      v.romaji,
+      v.example,
+      v.exampleId,
+      null,
+      v.theme,
+      "N4",
+      resolveAudioFile(v.reading, AUDIO_MANIFEST),
+      VOCAB_N5.length + i,
+    ),
+  );
+});
 KANJI_N5.forEach((k, i) => {
   lines.push(
     upsertStatements(
@@ -117,6 +140,23 @@ KANJI_N5.forEach((k, i) => {
       "N5",
       resolveAudioFile(k.exampleReading, AUDIO_MANIFEST),
       i,
+    ),
+  );
+});
+KANJI_N4.forEach((k, i) => {
+  lines.push(
+    upsertStatements(
+      "kanji",
+      k.kanji,
+      k.meaningId,
+      k.romaji,
+      k.example,
+      k.exampleMeaningId,
+      null,
+      k.category,
+      "N4",
+      resolveAudioFile(k.exampleReading, AUDIO_MANIFEST),
+      KANJI_N5.length + i,
     ),
   );
 });

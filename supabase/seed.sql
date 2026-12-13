@@ -1,7 +1,7 @@
 -- Hongo Study SRS: seed katalog kartu (dihasilkan oleh scripts/generate-seed.ts)
 -- Jalankan di Supabase SQL Editor SETELAH 0001..0004.
 -- Aman dijalankan berulang: insert dijaga where not exists, update hanya mem-backfill metadata tanpa mengubah cards.id.
--- Isi: 104 hiragana + 104 katakana + 100 kosakata + 100 kanji N5 = 408 kartu.
+-- Isi: 104 hiragana + 104 katakana + 150 kosakata N5 + 50 kosakata N4 + 100 kanji N5 + 50 kanji N4 = 558 kartu.
 
 insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
 select 'kana', 'あ', 'a', 'a', null, null, 'hiragana', null, 'N5', '98fdfc0a74.mp3', 0
@@ -1544,6 +1544,506 @@ where not exists (select 1 from public.cards c where c.type = 'vocab' and c.fron
 update public.cards set back = 'membeli', romaji = 'kau', example = '本を買います。', example_id = 'Saya membeli buku.', theme = 'kegiatan', level = 'N5', audio_key = coalesce('ba7fcc21bc.mp3', audio_key), sort_order = 99
 where type = 'vocab' and front = '買う' and script is null;
 insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '友達', 'teman', 'tomodachi', '友達と話します。', 'Saya berbicara dengan teman.', null, 'orang', 'N5', 'fa04cb341f.mp3', 100
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '友達' and c.script is null);
+update public.cards set back = 'teman', romaji = 'tomodachi', example = '友達と話します。', example_id = 'Saya berbicara dengan teman.', theme = 'orang', level = 'N5', audio_key = coalesce('fa04cb341f.mp3', audio_key), sort_order = 100
+where type = 'vocab' and front = '友達' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '男の人', 'laki-laki; pria', 'otokonohito', 'あの男の人は先生です。', 'Pria itu adalah guru.', null, 'orang', 'N5', 'c643186df1.mp3', 101
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '男の人' and c.script is null);
+update public.cards set back = 'laki-laki; pria', romaji = 'otokonohito', example = 'あの男の人は先生です。', example_id = 'Pria itu adalah guru.', theme = 'orang', level = 'N5', audio_key = coalesce('c643186df1.mp3', audio_key), sort_order = 101
+where type = 'vocab' and front = '男の人' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '女の人', 'perempuan; wanita', 'onnanohito', 'あの女の人は親切です。', 'Wanita itu ramah.', null, 'orang', 'N5', '928429adb5.mp3', 102
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '女の人' and c.script is null);
+update public.cards set back = 'perempuan; wanita', romaji = 'onnanohito', example = 'あの女の人は親切です。', example_id = 'Wanita itu ramah.', theme = 'orang', level = 'N5', audio_key = coalesce('928429adb5.mp3', audio_key), sort_order = 102
+where type = 'vocab' and front = '女の人' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '子ども', 'anak-anak', 'kodomo', '公園に子どもがいます。', 'Di taman ada anak-anak.', null, 'orang', 'N5', 'bd26a67039.mp3', 103
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '子ども' and c.script is null);
+update public.cards set back = 'anak-anak', romaji = 'kodomo', example = '公園に子どもがいます。', example_id = 'Di taman ada anak-anak.', theme = 'orang', level = 'N5', audio_key = coalesce('bd26a67039.mp3', audio_key), sort_order = 103
+where type = 'vocab' and front = '子ども' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '父', 'ayah (sendiri)', 'chichi', '父は会社員です。', 'Ayah saya karyawan perusahaan.', null, 'orang', 'N5', '2d59d2ea91.mp3', 104
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '父' and c.script is null);
+update public.cards set back = 'ayah (sendiri)', romaji = 'chichi', example = '父は会社員です。', example_id = 'Ayah saya karyawan perusahaan.', theme = 'orang', level = 'N5', audio_key = coalesce('2d59d2ea91.mp3', audio_key), sort_order = 104
+where type = 'vocab' and front = '父' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '母', 'ibu (sendiri)', 'haha', '母は料理が上手です。', 'Ibu saya pandai memasak.', null, 'orang', 'N5', '0ef29b925c.mp3', 105
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '母' and c.script is null);
+update public.cards set back = 'ibu (sendiri)', romaji = 'haha', example = '母は料理が上手です。', example_id = 'Ibu saya pandai memasak.', theme = 'orang', level = 'N5', audio_key = coalesce('0ef29b925c.mp3', audio_key), sort_order = 105
+where type = 'vocab' and front = '母' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '医者', 'dokter', 'isha', '姉は医者です。', 'Kakak perempuan saya dokter.', null, 'orang', 'N5', 'b68960b205.mp3', 106
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '医者' and c.script is null);
+update public.cards set back = 'dokter', romaji = 'isha', example = '姉は医者です。', example_id = 'Kakak perempuan saya dokter.', theme = 'orang', level = 'N5', audio_key = coalesce('b68960b205.mp3', audio_key), sort_order = 106
+where type = 'vocab' and front = '医者' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '教室', 'ruang kelas', 'kyoushitsu', '教室に机があります。', 'Di ruang kelas ada meja.', null, 'tempat', 'N5', '7e12821a5b.mp3', 107
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '教室' and c.script is null);
+update public.cards set back = 'ruang kelas', romaji = 'kyoushitsu', example = '教室に机があります。', example_id = 'Di ruang kelas ada meja.', theme = 'tempat', level = 'N5', audio_key = coalesce('7e12821a5b.mp3', audio_key), sort_order = 107
+where type = 'vocab' and front = '教室' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '食堂', 'kantin; ruang makan', 'shokudou', '食堂で昼ご飯を食べます。', 'Saya makan siang di kantin.', null, 'tempat', 'N5', '813a882206.mp3', 108
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '食堂' and c.script is null);
+update public.cards set back = 'kantin; ruang makan', romaji = 'shokudou', example = '食堂で昼ご飯を食べます。', example_id = 'Saya makan siang di kantin.', theme = 'tempat', level = 'N5', audio_key = coalesce('813a882206.mp3', audio_key), sort_order = 108
+where type = 'vocab' and front = '食堂' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', 'トイレ', 'toilet; kamar kecil', 'toire', 'トイレはどこですか。', 'Toilet ada di mana?', null, 'tempat', 'N5', '4bdd080a82.mp3', 109
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = 'トイレ' and c.script is null);
+update public.cards set back = 'toilet; kamar kecil', romaji = 'toire', example = 'トイレはどこですか。', example_id = 'Toilet ada di mana?', theme = 'tempat', level = 'N5', audio_key = coalesce('4bdd080a82.mp3', audio_key), sort_order = 109
+where type = 'vocab' and front = 'トイレ' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '郵便局', 'kantor pos', 'yuubinkyoku', '銀行の隣に郵便局があります。', 'Di sebelah bank ada kantor pos.', null, 'tempat', 'N5', '022b7bdd18.mp3', 110
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '郵便局' and c.script is null);
+update public.cards set back = 'kantor pos', romaji = 'yuubinkyoku', example = '銀行の隣に郵便局があります。', example_id = 'Di sebelah bank ada kantor pos.', theme = 'tempat', level = 'N5', audio_key = coalesce('022b7bdd18.mp3', audio_key), sort_order = 110
+where type = 'vocab' and front = '郵便局' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', 'レストラン', 'restoran', 'resutoran', '駅前のレストランへ行きます。', 'Saya pergi ke restoran depan stasiun.', null, 'tempat', 'N5', 'a4e764301c.mp3', 111
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = 'レストラン' and c.script is null);
+update public.cards set back = 'restoran', romaji = 'resutoran', example = '駅前のレストランへ行きます。', example_id = 'Saya pergi ke restoran depan stasiun.', theme = 'tempat', level = 'N5', audio_key = coalesce('a4e764301c.mp3', audio_key), sort_order = 111
+where type = 'vocab' and front = 'レストラン' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '机', 'meja', 'tsukue', '机の上に辞書があります。', 'Di atas meja ada kamus.', null, 'benda', 'N5', '5e03737abb.mp3', 112
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '机' and c.script is null);
+update public.cards set back = 'meja', romaji = 'tsukue', example = '机の上に辞書があります。', example_id = 'Di atas meja ada kamus.', theme = 'benda', level = 'N5', audio_key = coalesce('5e03737abb.mp3', audio_key), sort_order = 112
+where type = 'vocab' and front = '机' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '椅子', 'kursi', 'isu', '椅子に座ります。', 'Saya duduk di kursi.', null, 'benda', 'N5', 'c5197e8401.mp3', 113
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '椅子' and c.script is null);
+update public.cards set back = 'kursi', romaji = 'isu', example = '椅子に座ります。', example_id = 'Saya duduk di kursi.', theme = 'benda', level = 'N5', audio_key = coalesce('c5197e8401.mp3', audio_key), sort_order = 113
+where type = 'vocab' and front = '椅子' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '鉛筆', 'pensil', 'enpitsu', '鉛筆で名前を書きます。', 'Saya menulis nama dengan pensil.', null, 'benda', 'N5', 'd3d3e4e3d1.mp3', 114
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '鉛筆' and c.script is null);
+update public.cards set back = 'pensil', romaji = 'enpitsu', example = '鉛筆で名前を書きます。', example_id = 'Saya menulis nama dengan pensil.', theme = 'benda', level = 'N5', audio_key = coalesce('d3d3e4e3d1.mp3', audio_key), sort_order = 114
+where type = 'vocab' and front = '鉛筆' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '傘', 'payung', 'kasa', '雨ですから傘を持ちます。', 'Karena hujan saya membawa payung.', null, 'benda', 'N5', '4eb7b7e8dd.mp3', 115
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '傘' and c.script is null);
+update public.cards set back = 'payung', romaji = 'kasa', example = '雨ですから傘を持ちます。', example_id = 'Karena hujan saya membawa payung.', theme = 'benda', level = 'N5', audio_key = coalesce('4eb7b7e8dd.mp3', audio_key), sort_order = 115
+where type = 'vocab' and front = '傘' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '鞄', 'tas', 'kaban', '鞄の中に鍵があります。', 'Di dalam tas ada kunci.', null, 'benda', 'N5', '090c4c1158.mp3', 116
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '鞄' and c.script is null);
+update public.cards set back = 'tas', romaji = 'kaban', example = '鞄の中に鍵があります。', example_id = 'Di dalam tas ada kunci.', theme = 'benda', level = 'N5', audio_key = coalesce('090c4c1158.mp3', audio_key), sort_order = 116
+where type = 'vocab' and front = '鞄' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '靴', 'sepatu', 'kutsu', '新しい靴を買いました。', 'Saya membeli sepatu baru.', null, 'benda', 'N5', '412905de62.mp3', 117
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '靴' and c.script is null);
+update public.cards set back = 'sepatu', romaji = 'kutsu', example = '新しい靴を買いました。', example_id = 'Saya membeli sepatu baru.', theme = 'benda', level = 'N5', audio_key = coalesce('412905de62.mp3', audio_key), sort_order = 117
+where type = 'vocab' and front = '靴' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '眼鏡', 'kacamata', 'megane', '眼鏡をかけて本を読みます。', 'Saya memakai kacamata lalu membaca buku.', null, 'benda', 'N5', '5254014950.mp3', 118
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '眼鏡' and c.script is null);
+update public.cards set back = 'kacamata', romaji = 'megane', example = '眼鏡をかけて本を読みます。', example_id = 'Saya memakai kacamata lalu membaca buku.', theme = 'benda', level = 'N5', audio_key = coalesce('5254014950.mp3', audio_key), sort_order = 118
+where type = 'vocab' and front = '眼鏡' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '春', 'musim semi', 'haru', '春に桜が咲きます。', 'Pada musim semi bunga sakura mekar.', null, 'alam', 'N5', '3f2dd2588d.mp3', 119
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '春' and c.script is null);
+update public.cards set back = 'musim semi', romaji = 'haru', example = '春に桜が咲きます。', example_id = 'Pada musim semi bunga sakura mekar.', theme = 'alam', level = 'N5', audio_key = coalesce('3f2dd2588d.mp3', audio_key), sort_order = 119
+where type = 'vocab' and front = '春' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '夏', 'musim panas', 'natsu', '夏はとても暑いです。', 'Musim panas sangat terik.', null, 'alam', 'N5', '52663976e0.mp3', 120
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '夏' and c.script is null);
+update public.cards set back = 'musim panas', romaji = 'natsu', example = '夏はとても暑いです。', example_id = 'Musim panas sangat terik.', theme = 'alam', level = 'N5', audio_key = coalesce('52663976e0.mp3', audio_key), sort_order = 120
+where type = 'vocab' and front = '夏' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '冬', 'musim dingin', 'fuyu', '冬に雪が降ります。', 'Pada musim dingin turun salju.', null, 'alam', 'N5', 'f7e47c223e.mp3', 121
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '冬' and c.script is null);
+update public.cards set back = 'musim dingin', romaji = 'fuyu', example = '冬に雪が降ります。', example_id = 'Pada musim dingin turun salju.', theme = 'alam', level = 'N5', audio_key = coalesce('f7e47c223e.mp3', audio_key), sort_order = 121
+where type = 'vocab' and front = '冬' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '野菜', 'sayuran', 'yasai', '毎日野菜を食べます。', 'Setiap hari saya makan sayur.', null, 'makanan', 'N5', '33fb5c3a81.mp3', 122
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '野菜' and c.script is null);
+update public.cards set back = 'sayuran', romaji = 'yasai', example = '毎日野菜を食べます。', example_id = 'Setiap hari saya makan sayur.', theme = 'makanan', level = 'N5', audio_key = coalesce('33fb5c3a81.mp3', audio_key), sort_order = 122
+where type = 'vocab' and front = '野菜' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', 'コーヒー', 'kopi', 'koohii', '朝、コーヒーを飲みます。', 'Pagi hari saya minum kopi.', null, 'makanan', 'N5', 'cab9ec7ba2.mp3', 123
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = 'コーヒー' and c.script is null);
+update public.cards set back = 'kopi', romaji = 'koohii', example = '朝、コーヒーを飲みます。', example_id = 'Pagi hari saya minum kopi.', theme = 'makanan', level = 'N5', audio_key = coalesce('cab9ec7ba2.mp3', audio_key), sort_order = 123
+where type = 'vocab' and front = 'コーヒー' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '紅茶', 'teh hitam', 'koucha', '午後は紅茶を飲みます。', 'Sore hari saya minum teh hitam.', null, 'makanan', 'N5', 'e1b97f478a.mp3', 124
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '紅茶' and c.script is null);
+update public.cards set back = 'teh hitam', romaji = 'koucha', example = '午後は紅茶を飲みます。', example_id = 'Sore hari saya minum teh hitam.', theme = 'makanan', level = 'N5', audio_key = coalesce('e1b97f478a.mp3', audio_key), sort_order = 124
+where type = 'vocab' and front = '紅茶' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '朝ご飯', 'sarapan', 'asagohan', '七時に朝ご飯を食べます。', 'Saya sarapan jam tujuh.', null, 'makanan', 'N5', '4d59411a11.mp3', 125
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '朝ご飯' and c.script is null);
+update public.cards set back = 'sarapan', romaji = 'asagohan', example = '七時に朝ご飯を食べます。', example_id = 'Saya sarapan jam tujuh.', theme = 'makanan', level = 'N5', audio_key = coalesce('4d59411a11.mp3', audio_key), sort_order = 125
+where type = 'vocab' and front = '朝ご飯' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '晩ご飯', 'makan malam', 'bangohan', '家族と晩ご飯を食べます。', 'Saya makan malam bersama keluarga.', null, 'makanan', 'N5', '4486b10e4f.mp3', 126
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '晩ご飯' and c.script is null);
+update public.cards set back = 'makan malam', romaji = 'bangohan', example = '家族と晩ご飯を食べます。', example_id = 'Saya makan malam bersama keluarga.', theme = 'makanan', level = 'N5', audio_key = coalesce('4486b10e4f.mp3', audio_key), sort_order = 126
+where type = 'vocab' and front = '晩ご飯' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '先週', 'minggu lalu', 'senshuu', '先週、映画を見ました。', 'Minggu lalu saya menonton film.', null, 'waktu', 'N5', '815d3b8775.mp3', 127
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '先週' and c.script is null);
+update public.cards set back = 'minggu lalu', romaji = 'senshuu', example = '先週、映画を見ました。', example_id = 'Minggu lalu saya menonton film.', theme = 'waktu', level = 'N5', audio_key = coalesce('815d3b8775.mp3', audio_key), sort_order = 127
+where type = 'vocab' and front = '先週' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '今週', 'minggu ini', 'konshuu', '今週は試験があります。', 'Minggu ini ada ujian.', null, 'waktu', 'N5', 'c7f92dac1d.mp3', 128
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '今週' and c.script is null);
+update public.cards set back = 'minggu ini', romaji = 'konshuu', example = '今週は試験があります。', example_id = 'Minggu ini ada ujian.', theme = 'waktu', level = 'N5', audio_key = coalesce('c7f92dac1d.mp3', audio_key), sort_order = 128
+where type = 'vocab' and front = '今週' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '来週', 'minggu depan', 'raishuu', '来週、東京へ行きます。', 'Minggu depan saya pergi ke Tokyo.', null, 'waktu', 'N5', '9d52e34237.mp3', 129
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '来週' and c.script is null);
+update public.cards set back = 'minggu depan', romaji = 'raishuu', example = '来週、東京へ行きます。', example_id = 'Minggu depan saya pergi ke Tokyo.', theme = 'waktu', level = 'N5', audio_key = coalesce('9d52e34237.mp3', audio_key), sort_order = 129
+where type = 'vocab' and front = '来週' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '去年', 'tahun lalu', 'kyonen', '去年、日本へ来ました。', 'Tahun lalu saya datang ke Jepang.', null, 'waktu', 'N5', '9f810066c7.mp3', 130
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '去年' and c.script is null);
+update public.cards set back = 'tahun lalu', romaji = 'kyonen', example = '去年、日本へ来ました。', example_id = 'Tahun lalu saya datang ke Jepang.', theme = 'waktu', level = 'N5', audio_key = coalesce('9f810066c7.mp3', audio_key), sort_order = 130
+where type = 'vocab' and front = '去年' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '今年', 'tahun ini', 'kotoshi', '今年、大学に入ります。', 'Tahun ini saya masuk universitas.', null, 'waktu', 'N5', '137570996a.mp3', 131
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '今年' and c.script is null);
+update public.cards set back = 'tahun ini', romaji = 'kotoshi', example = '今年、大学に入ります。', example_id = 'Tahun ini saya masuk universitas.', theme = 'waktu', level = 'N5', audio_key = coalesce('137570996a.mp3', audio_key), sort_order = 131
+where type = 'vocab' and front = '今年' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '来年', 'tahun depan', 'rainen', '来年、卒業します。', 'Tahun depan saya lulus.', null, 'waktu', 'N5', '1ecc559ba6.mp3', 132
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '来年' and c.script is null);
+update public.cards set back = 'tahun depan', romaji = 'rainen', example = '来年、卒業します。', example_id = 'Tahun depan saya lulus.', theme = 'waktu', level = 'N5', audio_key = coalesce('1ecc559ba6.mp3', audio_key), sort_order = 132
+where type = 'vocab' and front = '来年' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', 'どこ', 'di mana', 'doko', '駅はどこですか。', 'Stasiunnya di mana?', null, 'tanya', 'N5', '27b6a68a33.mp3', 133
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = 'どこ' and c.script is null);
+update public.cards set back = 'di mana', romaji = 'doko', example = '駅はどこですか。', example_id = 'Stasiunnya di mana?', theme = 'tanya', level = 'N5', audio_key = coalesce('27b6a68a33.mp3', audio_key), sort_order = 133
+where type = 'vocab' and front = 'どこ' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', 'いつ', 'kapan', 'itsu', 'いつ日本へ行きますか。', 'Kapan pergi ke Jepang?', null, 'tanya', 'N5', '2d6221baa7.mp3', 134
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = 'いつ' and c.script is null);
+update public.cards set back = 'kapan', romaji = 'itsu', example = 'いつ日本へ行きますか。', example_id = 'Kapan pergi ke Jepang?', theme = 'tanya', level = 'N5', audio_key = coalesce('2d6221baa7.mp3', audio_key), sort_order = 134
+where type = 'vocab' and front = 'いつ' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', 'いくら', 'berapa harga', 'ikura', 'この本はいくらですか。', 'Buku ini harganya berapa?', null, 'tanya', 'N5', 'b90e2e1a94.mp3', 135
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = 'いくら' and c.script is null);
+update public.cards set back = 'berapa harga', romaji = 'ikura', example = 'この本はいくらですか。', example_id = 'Buku ini harganya berapa?', theme = 'tanya', level = 'N5', audio_key = coalesce('b90e2e1a94.mp3', audio_key), sort_order = 135
+where type = 'vocab' and front = 'いくら' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', 'どう', 'bagaimana', 'dou', '日本の生活はどうですか。', 'Bagaimana kehidupan di Jepang?', null, 'tanya', 'N5', '95f7d9ec06.mp3', 136
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = 'どう' and c.script is null);
+update public.cards set back = 'bagaimana', romaji = 'dou', example = '日本の生活はどうですか。', example_id = 'Bagaimana kehidupan di Jepang?', theme = 'tanya', level = 'N5', audio_key = coalesce('95f7d9ec06.mp3', audio_key), sort_order = 136
+where type = 'vocab' and front = 'どう' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '後ろ', 'belakang', 'ushiro', '家の後ろに木があります。', 'Di belakang rumah ada pohon.', null, 'posisi', 'N5', '8ee358d887.mp3', 137
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '後ろ' and c.script is null);
+update public.cards set back = 'belakang', romaji = 'ushiro', example = '家の後ろに木があります。', example_id = 'Di belakang rumah ada pohon.', theme = 'posisi', level = 'N5', audio_key = coalesce('8ee358d887.mp3', audio_key), sort_order = 137
+where type = 'vocab' and front = '後ろ' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '中', 'dalam', 'naka', '部屋の中に猫がいます。', 'Di dalam kamar ada kucing.', null, 'posisi', 'N5', 'ba6a92ca9a.mp3', 138
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '中' and c.script is null);
+update public.cards set back = 'dalam', romaji = 'naka', example = '部屋の中に猫がいます。', example_id = 'Di dalam kamar ada kucing.', theme = 'posisi', level = 'N5', audio_key = coalesce('ba6a92ca9a.mp3', audio_key), sort_order = 138
+where type = 'vocab' and front = '中' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '外', 'luar', 'soto', '外は少し寒いです。', 'Di luar agak dingin.', null, 'posisi', 'N5', 'a8f7560f87.mp3', 139
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '外' and c.script is null);
+update public.cards set back = 'luar', romaji = 'soto', example = '外は少し寒いです。', example_id = 'Di luar agak dingin.', theme = 'posisi', level = 'N5', audio_key = coalesce('a8f7560f87.mp3', audio_key), sort_order = 139
+where type = 'vocab' and front = '外' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '隣', 'sebelah', 'tonari', '銀行の隣に店があります。', 'Di sebelah bank ada toko.', null, 'posisi', 'N5', '2d67074e11.mp3', 140
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '隣' and c.script is null);
+update public.cards set back = 'sebelah', romaji = 'tonari', example = '銀行の隣に店があります。', example_id = 'Di sebelah bank ada toko.', theme = 'posisi', level = 'N5', audio_key = coalesce('2d67074e11.mp3', audio_key), sort_order = 140
+where type = 'vocab' and front = '隣' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '好き', 'suka', 'suki', '私は音楽が好きです。', 'Saya suka musik.', null, 'sifat', 'N5', '01f5cef4b0.mp3', 141
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '好き' and c.script is null);
+update public.cards set back = 'suka', romaji = 'suki', example = '私は音楽が好きです。', example_id = 'Saya suka musik.', theme = 'sifat', level = 'N5', audio_key = coalesce('01f5cef4b0.mp3', audio_key), sort_order = 141
+where type = 'vocab' and front = '好き' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '静か', 'tenang; sepi', 'shizuka', '図書館はとても静かです。', 'Perpustakaan sangat tenang.', null, 'sifat', 'N5', '75d440e93b.mp3', 142
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '静か' and c.script is null);
+update public.cards set back = 'tenang; sepi', romaji = 'shizuka', example = '図書館はとても静かです。', example_id = 'Perpustakaan sangat tenang.', theme = 'sifat', level = 'N5', audio_key = coalesce('75d440e93b.mp3', audio_key), sort_order = 142
+where type = 'vocab' and front = '静か' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '元気', 'sehat; bersemangat', 'genki', '毎日元気です。', 'Setiap hari saya sehat.', null, 'sifat', 'N5', '8ae3597576.mp3', 143
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '元気' and c.script is null);
+update public.cards set back = 'sehat; bersemangat', romaji = 'genki', example = '毎日元気です。', example_id = 'Setiap hari saya sehat.', theme = 'sifat', level = 'N5', audio_key = coalesce('8ae3597576.mp3', audio_key), sort_order = 143
+where type = 'vocab' and front = '元気' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '難しい', 'sulit', 'muzukashii', '漢字は少し難しいです。', 'Kanji agak sulit.', null, 'sifat', 'N5', 'a5ccde9361.mp3', 144
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '難しい' and c.script is null);
+update public.cards set back = 'sulit', romaji = 'muzukashii', example = '漢字は少し難しいです。', example_id = 'Kanji agak sulit.', theme = 'sifat', level = 'N5', audio_key = coalesce('a5ccde9361.mp3', audio_key), sort_order = 144
+where type = 'vocab' and front = '難しい' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '勉強', 'belajar', 'benkyou', '毎日日本語を勉強します。', 'Setiap hari saya belajar bahasa Jepang.', null, 'kegiatan', 'N5', 'e8abf361a8.mp3', 145
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '勉強' and c.script is null);
+update public.cards set back = 'belajar', romaji = 'benkyou', example = '毎日日本語を勉強します。', example_id = 'Setiap hari saya belajar bahasa Jepang.', theme = 'kegiatan', level = 'N5', audio_key = coalesce('e8abf361a8.mp3', audio_key), sort_order = 145
+where type = 'vocab' and front = '勉強' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '書く', 'menulis', 'kaku', '手紙を書きます。', 'Saya menulis surat.', null, 'kegiatan', 'N5', 'f3e764dadf.mp3', 146
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '書く' and c.script is null);
+update public.cards set back = 'menulis', romaji = 'kaku', example = '手紙を書きます。', example_id = 'Saya menulis surat.', theme = 'kegiatan', level = 'N5', audio_key = coalesce('f3e764dadf.mp3', audio_key), sort_order = 146
+where type = 'vocab' and front = '書く' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '読む', 'membaca', 'yomu', '朝、新聞を読みます。', 'Pagi hari saya membaca koran.', null, 'kegiatan', 'N5', 'c9f65b24e9.mp3', 147
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '読む' and c.script is null);
+update public.cards set back = 'membaca', romaji = 'yomu', example = '朝、新聞を読みます。', example_id = 'Pagi hari saya membaca koran.', theme = 'kegiatan', level = 'N5', audio_key = coalesce('c9f65b24e9.mp3', audio_key), sort_order = 147
+where type = 'vocab' and front = '読む' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '休む', 'beristirahat; libur', 'yasumu', '日曜日はゆっくり休みます。', 'Hari Minggu saya beristirahat santai.', null, 'kegiatan', 'N5', 'd1e61f2de9.mp3', 148
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '休む' and c.script is null);
+update public.cards set back = 'beristirahat; libur', romaji = 'yasumu', example = '日曜日はゆっくり休みます。', example_id = 'Hari Minggu saya beristirahat santai.', theme = 'kegiatan', level = 'N5', audio_key = coalesce('d1e61f2de9.mp3', audio_key), sort_order = 148
+where type = 'vocab' and front = '休む' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '起きる', 'bangun tidur', 'okiru', '毎朝六時に起きます。', 'Setiap pagi saya bangun jam enam.', null, 'kegiatan', 'N5', '92bd468284.mp3', 149
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '起きる' and c.script is null);
+update public.cards set back = 'bangun tidur', romaji = 'okiru', example = '毎朝六時に起きます。', example_id = 'Setiap pagi saya bangun jam enam.', theme = 'kegiatan', level = 'N5', audio_key = coalesce('92bd468284.mp3', audio_key), sort_order = 149
+where type = 'vocab' and front = '起きる' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '先輩', 'senior', 'senpai', '先輩に相談しました。', 'Saya berkonsultasi dengan senior.', null, 'orang', 'N4', '67f74db943.mp3', 150
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '先輩' and c.script is null);
+update public.cards set back = 'senior', romaji = 'senpai', example = '先輩に相談しました。', example_id = 'Saya berkonsultasi dengan senior.', theme = 'orang', level = 'N4', audio_key = coalesce('67f74db943.mp3', audio_key), sort_order = 150
+where type = 'vocab' and front = '先輩' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '後輩', 'junior', 'kouhai', '後輩に仕事を教えます。', 'Saya mengajari pekerjaan kepada junior.', null, 'orang', 'N4', '08f5297108.mp3', 151
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '後輩' and c.script is null);
+update public.cards set back = 'junior', romaji = 'kouhai', example = '後輩に仕事を教えます。', example_id = 'Saya mengajari pekerjaan kepada junior.', theme = 'orang', level = 'N4', audio_key = coalesce('08f5297108.mp3', audio_key), sort_order = 151
+where type = 'vocab' and front = '後輩' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '両親', 'kedua orang tua', 'ryoushin', '週末に両親と会います。', 'Akhir pekan saya bertemu kedua orang tua.', null, 'orang', 'N4', '6d01d02cd7.mp3', 152
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '両親' and c.script is null);
+update public.cards set back = 'kedua orang tua', romaji = 'ryoushin', example = '週末に両親と会います。', example_id = 'Akhir pekan saya bertemu kedua orang tua.', theme = 'orang', level = 'N4', audio_key = coalesce('6d01d02cd7.mp3', audio_key), sort_order = 152
+where type = 'vocab' and front = '両親' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '看護師', 'perawat', 'kangoshi', '母は病院の看護師です。', 'Ibu saya perawat di rumah sakit.', null, 'orang', 'N4', '0ee831a038.mp3', 153
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '看護師' and c.script is null);
+update public.cards set back = 'perawat', romaji = 'kangoshi', example = '母は病院の看護師です。', example_id = 'Ibu saya perawat di rumah sakit.', theme = 'orang', level = 'N4', audio_key = coalesce('0ee831a038.mp3', audio_key), sort_order = 153
+where type = 'vocab' and front = '看護師' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '運転手', 'pengemudi; sopir', 'untenshu', 'バスの運転手は丁寧です。', 'Sopir bus itu sangat sopan.', null, 'orang', 'N4', '6e7893f41d.mp3', 154
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '運転手' and c.script is null);
+update public.cards set back = 'pengemudi; sopir', romaji = 'untenshu', example = 'バスの運転手は丁寧です。', example_id = 'Sopir bus itu sangat sopan.', theme = 'orang', level = 'N4', audio_key = coalesce('6e7893f41d.mp3', audio_key), sort_order = 154
+where type = 'vocab' and front = '運転手' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', 'どうして', 'mengapa', 'doushite', 'どうして遅れましたか。', 'Mengapa kamu terlambat?', null, 'tanya', 'N4', '0dfa61bfb6.mp3', 155
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = 'どうして' and c.script is null);
+update public.cards set back = 'mengapa', romaji = 'doushite', example = 'どうして遅れましたか。', example_id = 'Mengapa kamu terlambat?', theme = 'tanya', level = 'N4', audio_key = coalesce('0dfa61bfb6.mp3', audio_key), sort_order = 155
+where type = 'vocab' and front = 'どうして' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', 'どんな', 'yang seperti apa', 'donna', 'どんな音楽が好きですか。', 'Musik seperti apa yang kamu suka?', null, 'tanya', 'N4', '3b11d8fbf1.mp3', 156
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = 'どんな' and c.script is null);
+update public.cards set back = 'yang seperti apa', romaji = 'donna', example = 'どんな音楽が好きですか。', example_id = 'Musik seperti apa yang kamu suka?', theme = 'tanya', level = 'N4', audio_key = coalesce('3b11d8fbf1.mp3', audio_key), sort_order = 156
+where type = 'vocab' and front = 'どんな' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', 'どちら', 'yang mana; sebelah mana', 'dochira', 'お国はどちらですか。', 'Berasal dari negara mana?', null, 'tanya', 'N4', '92e9d13dac.mp3', 157
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = 'どちら' and c.script is null);
+update public.cards set back = 'yang mana; sebelah mana', romaji = 'dochira', example = 'お国はどちらですか。', example_id = 'Berasal dari negara mana?', theme = 'tanya', level = 'N4', audio_key = coalesce('92e9d13dac.mp3', audio_key), sort_order = 157
+where type = 'vocab' and front = 'どちら' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '周り', 'sekitar; sekeliling', 'mawari', '学校の周りは静かです。', 'Sekitar sekolah suasananya tenang.', null, 'posisi', 'N4', '3c307a266b.mp3', 158
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '周り' and c.script is null);
+update public.cards set back = 'sekitar; sekeliling', romaji = 'mawari', example = '学校の周りは静かです。', example_id = 'Sekitar sekolah suasananya tenang.', theme = 'posisi', level = 'N4', audio_key = coalesce('3c307a266b.mp3', audio_key), sort_order = 158
+where type = 'vocab' and front = '周り' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '奥', 'bagian dalam; belakang', 'oku', '部屋の奥に本棚があります。', 'Di bagian dalam kamar ada rak buku.', null, 'posisi', 'N4', 'b3d739ce48.mp3', 159
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '奥' and c.script is null);
+update public.cards set back = 'bagian dalam; belakang', romaji = 'oku', example = '部屋の奥に本棚があります。', example_id = 'Di bagian dalam kamar ada rak buku.', theme = 'posisi', level = 'N4', audio_key = coalesce('b3d739ce48.mp3', audio_key), sort_order = 159
+where type = 'vocab' and front = '奥' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '真ん中', 'tengah-tengah', 'mannaka', '机の真ん中に花があります。', 'Di tengah meja ada bunga.', null, 'posisi', 'N4', '6e25409c2c.mp3', 160
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '真ん中' and c.script is null);
+update public.cards set back = 'tengah-tengah', romaji = 'mannaka', example = '机の真ん中に花があります。', example_id = 'Di tengah meja ada bunga.', theme = 'posisi', level = 'N4', audio_key = coalesce('6e25409c2c.mp3', audio_key), sort_order = 160
+where type = 'vocab' and front = '真ん中' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '体育館', 'gedung olahraga', 'taiikukan', '体育館でバスケットをします。', 'Kami bermain basket di gedung olahraga.', null, 'tempat', 'N4', 'a72aa5b32d.mp3', 161
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '体育館' and c.script is null);
+update public.cards set back = 'gedung olahraga', romaji = 'taiikukan', example = '体育館でバスケットをします。', example_id = 'Kami bermain basket di gedung olahraga.', theme = 'tempat', level = 'N4', audio_key = coalesce('a72aa5b32d.mp3', audio_key), sort_order = 161
+where type = 'vocab' and front = '体育館' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '工場', 'pabrik', 'koujou', '兄は自動車工場で働きます。', 'Kakak saya bekerja di pabrik mobil.', null, 'tempat', 'N4', '4ae6e4a88c.mp3', 162
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '工場' and c.script is null);
+update public.cards set back = 'pabrik', romaji = 'koujou', example = '兄は自動車工場で働きます。', example_id = 'Kakak saya bekerja di pabrik mobil.', theme = 'tempat', level = 'N4', audio_key = coalesce('4ae6e4a88c.mp3', audio_key), sort_order = 162
+where type = 'vocab' and front = '工場' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '神社', 'kuil Shinto', 'jinja', '正月に神社へ行きます。', 'Saat Tahun Baru kami pergi ke kuil Shinto.', null, 'tempat', 'N4', '2877048059.mp3', 163
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '神社' and c.script is null);
+update public.cards set back = 'kuil Shinto', romaji = 'jinja', example = '正月に神社へ行きます。', example_id = 'Saat Tahun Baru kami pergi ke kuil Shinto.', theme = 'tempat', level = 'N4', audio_key = coalesce('2877048059.mp3', audio_key), sort_order = 163
+where type = 'vocab' and front = '神社' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '美術館', 'museum seni', 'bijutsukan', '週末に美術館を見学します。', 'Akhir pekan saya berkunjung ke museum seni.', null, 'tempat', 'N4', '3596bbcf54.mp3', 164
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '美術館' and c.script is null);
+update public.cards set back = 'museum seni', romaji = 'bijutsukan', example = '週末に美術館を見学します。', example_id = 'Akhir pekan saya berkunjung ke museum seni.', theme = 'tempat', level = 'N4', audio_key = coalesce('3596bbcf54.mp3', audio_key), sort_order = 164
+where type = 'vocab' and front = '美術館' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '港', 'pelabuhan', 'minato', '港に大きな船が泊まっています。', 'Kapal besar bersandar di pelabuhan.', null, 'tempat', 'N4', '70f02f79db.mp3', 165
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '港' and c.script is null);
+update public.cards set back = 'pelabuhan', romaji = 'minato', example = '港に大きな船が泊まっています。', example_id = 'Kapal besar bersandar di pelabuhan.', theme = 'tempat', level = 'N4', audio_key = coalesce('70f02f79db.mp3', audio_key), sort_order = 165
+where type = 'vocab' and front = '港' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '星', 'bintang', 'hoshi', '今夜は星がきれいです。', 'Malam ini bintang-bintang terlihat indah.', null, 'alam', 'N4', '0a63d58c29.mp3', 166
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '星' and c.script is null);
+update public.cards set back = 'bintang', romaji = 'hoshi', example = '今夜は星がきれいです。', example_id = 'Malam ini bintang-bintang terlihat indah.', theme = 'alam', level = 'N4', audio_key = coalesce('0a63d58c29.mp3', audio_key), sort_order = 166
+where type = 'vocab' and front = '星' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '森', 'hutan', 'mori', '山の森を歩きます。', 'Saya berjalan di hutan gunung.', null, 'alam', 'N4', '398c81fd46.mp3', 167
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '森' and c.script is null);
+update public.cards set back = 'hutan', romaji = 'mori', example = '山の森を歩きます。', example_id = 'Saya berjalan di hutan gunung.', theme = 'alam', level = 'N4', audio_key = coalesce('398c81fd46.mp3', audio_key), sort_order = 167
+where type = 'vocab' and front = '森' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '島', 'pulau', 'shima', '夏休みに小さい島へ行きます。', 'Libur musim panas saya pergi ke pulau kecil.', null, 'alam', 'N4', 'b65547640e.mp3', 168
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '島' and c.script is null);
+update public.cards set back = 'pulau', romaji = 'shima', example = '夏休みに小さい島へ行きます。', example_id = 'Libur musim panas saya pergi ke pulau kecil.', theme = 'alam', level = 'N4', audio_key = coalesce('b65547640e.mp3', audio_key), sort_order = 168
+where type = 'vocab' and front = '島' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '雲', 'awan', 'kumo', '空に白い雲が浮かんでいます。', 'Di langit tampak awan putih.', null, 'alam', 'N4', '118f5b0b62.mp3', 169
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '雲' and c.script is null);
+update public.cards set back = 'awan', romaji = 'kumo', example = '空に白い雲が浮かんでいます。', example_id = 'Di langit tampak awan putih.', theme = 'alam', level = 'N4', audio_key = coalesce('118f5b0b62.mp3', audio_key), sort_order = 169
+where type = 'vocab' and front = '雲' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '地震', 'gempa bumi', 'jishin', '昨日の夜、地震がありました。', 'Tadi malam terjadi gempa bumi.', null, 'alam', 'N4', '1ba1296da6.mp3', 170
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '地震' and c.script is null);
+update public.cards set back = 'gempa bumi', romaji = 'jishin', example = '昨日の夜、地震がありました。', example_id = 'Tadi malam terjadi gempa bumi.', theme = 'alam', level = 'N4', audio_key = coalesce('1ba1296da6.mp3', audio_key), sort_order = 170
+where type = 'vocab' and front = '地震' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '料理', 'masakan', 'ryouri', '日本の料理を作ります。', 'Saya membuat masakan Jepang.', null, 'makanan', 'N4', 'e437be4fbe.mp3', 171
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '料理' and c.script is null);
+update public.cards set back = 'masakan', romaji = 'ryouri', example = '日本の料理を作ります。', example_id = 'Saya membuat masakan Jepang.', theme = 'makanan', level = 'N4', audio_key = coalesce('e437be4fbe.mp3', audio_key), sort_order = 171
+where type = 'vocab' and front = '料理' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '味噌汁', 'sup miso', 'misoshiru', '朝ご飯に味噌汁を飲みます。', 'Saya minum sup miso saat sarapan.', null, 'makanan', 'N4', '2f624801ed.mp3', 172
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '味噌汁' and c.script is null);
+update public.cards set back = 'sup miso', romaji = 'misoshiru', example = '朝ご飯に味噌汁を飲みます。', example_id = 'Saya minum sup miso saat sarapan.', theme = 'makanan', level = 'N4', audio_key = coalesce('2f624801ed.mp3', audio_key), sort_order = 172
+where type = 'vocab' and front = '味噌汁' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '砂糖', 'gula', 'satou', 'コーヒーに砂糖を入れます。', 'Saya memasukkan gula ke dalam kopi.', null, 'makanan', 'N4', 'e546ed0adf.mp3', 173
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '砂糖' and c.script is null);
+update public.cards set back = 'gula', romaji = 'satou', example = 'コーヒーに砂糖を入れます。', example_id = 'Saya memasukkan gula ke dalam kopi.', theme = 'makanan', level = 'N4', audio_key = coalesce('e546ed0adf.mp3', audio_key), sort_order = 173
+where type = 'vocab' and front = '砂糖' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '塩', 'garam', 'shio', 'スープに少し塩を入れます。', 'Saya menambahkan sedikit garam ke sup.', null, 'makanan', 'N4', 'b369d1f355.mp3', 174
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '塩' and c.script is null);
+update public.cards set back = 'garam', romaji = 'shio', example = 'スープに少し塩を入れます。', example_id = 'Saya menambahkan sedikit garam ke sup.', theme = 'makanan', level = 'N4', audio_key = coalesce('b369d1f355.mp3', audio_key), sort_order = 174
+where type = 'vocab' and front = '塩' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '最近', 'akhir-akhir ini', 'saikin', '最近は毎日涼しいです。', 'Akhir-akhir ini setiap hari sejuk.', null, 'waktu', 'N4', '746e2dac67.mp3', 175
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '最近' and c.script is null);
+update public.cards set back = 'akhir-akhir ini', romaji = 'saikin', example = '最近は毎日涼しいです。', example_id = 'Akhir-akhir ini setiap hari sejuk.', theme = 'waktu', level = 'N4', audio_key = coalesce('746e2dac67.mp3', audio_key), sort_order = 175
+where type = 'vocab' and front = '最近' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '将来', 'masa depan', 'shourai', '将来は日本で働きたいです。', 'Di masa depan saya ingin bekerja di Jepang.', null, 'waktu', 'N4', '9d201c071a.mp3', 176
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '将来' and c.script is null);
+update public.cards set back = 'masa depan', romaji = 'shourai', example = '将来は日本で働きたいです。', example_id = 'Di masa depan saya ingin bekerja di Jepang.', theme = 'waktu', level = 'N4', audio_key = coalesce('9d201c071a.mp3', audio_key), sort_order = 176
+where type = 'vocab' and front = '将来' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '昔', 'zaman dahulu', 'mukashi', '昔、ここに大きい木がありました。', 'Dahulu di sini ada pohon besar.', null, 'waktu', 'N4', 'd618bd088d.mp3', 177
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '昔' and c.script is null);
+update public.cards set back = 'zaman dahulu', romaji = 'mukashi', example = '昔、ここに大きい木がありました。', example_id = 'Dahulu di sini ada pohon besar.', theme = 'waktu', level = 'N4', audio_key = coalesce('d618bd088d.mp3', audio_key), sort_order = 177
+where type = 'vocab' and front = '昔' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '最初', 'awal; pertama', 'saisho', '最初は少し難しかったです。', 'Pada awalnya memang agak sulit.', null, 'waktu', 'N4', 'c8ebc9e62e.mp3', 178
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '最初' and c.script is null);
+update public.cards set back = 'awal; pertama', romaji = 'saisho', example = '最初は少し難しかったです。', example_id = 'Pada awalnya memang agak sulit.', theme = 'waktu', level = 'N4', audio_key = coalesce('c8ebc9e62e.mp3', audio_key), sort_order = 178
+where type = 'vocab' and front = '最初' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '最後', 'akhir; terakhir', 'saigo', '最後まで諦めません。', 'Saya tidak menyerah sampai akhir.', null, 'waktu', 'N4', '384487d729.mp3', 179
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '最後' and c.script is null);
+update public.cards set back = 'akhir; terakhir', romaji = 'saigo', example = '最後まで諦めません。', example_id = 'Saya tidak menyerah sampai akhir.', theme = 'waktu', level = 'N4', audio_key = coalesce('384487d729.mp3', audio_key), sort_order = 179
+where type = 'vocab' and front = '最後' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '道具', 'alat; perkakas', 'dougu', '料理の道具を片付けます。', 'Saya merapikan peralatan masak.', null, 'benda', 'N4', '28ff689ec9.mp3', 180
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '道具' and c.script is null);
+update public.cards set back = 'alat; perkakas', romaji = 'dougu', example = '料理の道具を片付けます。', example_id = 'Saya merapikan peralatan masak.', theme = 'benda', level = 'N4', audio_key = coalesce('28ff689ec9.mp3', audio_key), sort_order = 180
+where type = 'vocab' and front = '道具' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '鏡', 'cermin', 'kagami', '毎朝、鏡を見ます。', 'Setiap pagi saya melihat cermin.', null, 'benda', 'N4', '2e317a57ff.mp3', 181
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '鏡' and c.script is null);
+update public.cards set back = 'cermin', romaji = 'kagami', example = '毎朝、鏡を見ます。', example_id = 'Setiap pagi saya melihat cermin.', theme = 'benda', level = 'N4', audio_key = coalesce('2e317a57ff.mp3', audio_key), sort_order = 181
+where type = 'vocab' and front = '鏡' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '荷物', 'barang bawaan', 'nimotsu', 'この荷物はとても重いです。', 'Barang bawaan ini sangat berat.', null, 'benda', 'N4', 'ff4f9f849a.mp3', 182
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '荷物' and c.script is null);
+update public.cards set back = 'barang bawaan', romaji = 'nimotsu', example = 'この荷物はとても重いです。', example_id = 'Barang bawaan ini sangat berat.', theme = 'benda', level = 'N4', audio_key = coalesce('ff4f9f849a.mp3', audio_key), sort_order = 182
+where type = 'vocab' and front = '荷物' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '手袋', 'sarung tangan', 'tebukuro', '寒いので手袋をします。', 'Karena dingin saya memakai sarung tangan.', null, 'benda', 'N4', '69c7667f29.mp3', 183
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '手袋' and c.script is null);
+update public.cards set back = 'sarung tangan', romaji = 'tebukuro', example = '寒いので手袋をします。', example_id = 'Karena dingin saya memakai sarung tangan.', theme = 'benda', level = 'N4', audio_key = coalesce('69c7667f29.mp3', audio_key), sort_order = 183
+where type = 'vocab' and front = '手袋' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', 'パソコン', 'komputer; laptop', 'pasokon', 'パソコンでレポートを書きます。', 'Saya menulis laporan dengan komputer.', null, 'benda', 'N4', '8082c61fad.mp3', 184
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = 'パソコン' and c.script is null);
+update public.cards set back = 'komputer; laptop', romaji = 'pasokon', example = 'パソコンでレポートを書きます。', example_id = 'Saya menulis laporan dengan komputer.', theme = 'benda', level = 'N4', audio_key = coalesce('8082c61fad.mp3', audio_key), sort_order = 184
+where type = 'vocab' and front = 'パソコン' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '親切', 'ramah; baik hati', 'shinsetsu', '駅の人が親切に教えてくれました。', 'Petugas stasiun memberi tahu dengan ramah.', null, 'sifat', 'N4', '016a1142ef.mp3', 185
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '親切' and c.script is null);
+update public.cards set back = 'ramah; baik hati', romaji = 'shinsetsu', example = '駅の人が親切に教えてくれました。', example_id = 'Petugas stasiun memberi tahu dengan ramah.', theme = 'sifat', level = 'N4', audio_key = coalesce('016a1142ef.mp3', audio_key), sort_order = 185
+where type = 'vocab' and front = '親切' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '丁寧', 'sopan; teliti', 'teinei', '先生の説明はとても丁寧です。', 'Penjelasan guru sangat teliti.', null, 'sifat', 'N4', '6c09c4231c.mp3', 186
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '丁寧' and c.script is null);
+update public.cards set back = 'sopan; teliti', romaji = 'teinei', example = '先生の説明はとても丁寧です。', example_id = 'Penjelasan guru sangat teliti.', theme = 'sifat', level = 'N4', audio_key = coalesce('6c09c4231c.mp3', audio_key), sort_order = 186
+where type = 'vocab' and front = '丁寧' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '安全', 'aman', 'anzen', 'この町はとても安全です。', 'Kota ini sangat aman.', null, 'sifat', 'N4', '79a35ec4bd.mp3', 187
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '安全' and c.script is null);
+update public.cards set back = 'aman', romaji = 'anzen', example = 'この町はとても安全です。', example_id = 'Kota ini sangat aman.', theme = 'sifat', level = 'N4', audio_key = coalesce('79a35ec4bd.mp3', audio_key), sort_order = 187
+where type = 'vocab' and front = '安全' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '危険', 'berbahaya', 'kiken', '夜の山道は危険です。', 'Jalan gunung di malam hari berbahaya.', null, 'sifat', 'N4', '07f0dc914c.mp3', 188
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '危険' and c.script is null);
+update public.cards set back = 'berbahaya', romaji = 'kiken', example = '夜の山道は危険です。', example_id = 'Jalan gunung di malam hari berbahaya.', theme = 'sifat', level = 'N4', audio_key = coalesce('07f0dc914c.mp3', audio_key), sort_order = 188
+where type = 'vocab' and front = '危険' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '自由', 'bebas', 'jiyuu', '休みの日は自由に過ごします。', 'Di hari libur saya menghabiskan waktu dengan bebas.', null, 'sifat', 'N4', 'bb1f06039b.mp3', 189
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '自由' and c.script is null);
+update public.cards set back = 'bebas', romaji = 'jiyuu', example = '休みの日は自由に過ごします。', example_id = 'Di hari libur saya menghabiskan waktu dengan bebas.', theme = 'sifat', level = 'N4', audio_key = coalesce('bb1f06039b.mp3', audio_key), sort_order = 189
+where type = 'vocab' and front = '自由' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '優しい', 'baik hati; lembut', 'yasashii', '友達はみんな優しいです。', 'Teman-teman saya semuanya baik hati.', null, 'sifat', 'N4', 'c8368ca482.mp3', 190
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '優しい' and c.script is null);
+update public.cards set back = 'baik hati; lembut', romaji = 'yasashii', example = '友達はみんな優しいです。', example_id = 'Teman-teman saya semuanya baik hati.', theme = 'sifat', level = 'N4', audio_key = coalesce('c8368ca482.mp3', audio_key), sort_order = 190
+where type = 'vocab' and front = '優しい' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '厳しい', 'tegas; ketat', 'kibishii', '練習は厳しいですが楽しいです。', 'Latihannya ketat tetapi menyenangkan.', null, 'sifat', 'N4', '9611af8c2e.mp3', 191
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '厳しい' and c.script is null);
+update public.cards set back = 'tegas; ketat', romaji = 'kibishii', example = '練習は厳しいですが楽しいです。', example_id = 'Latihannya ketat tetapi menyenangkan.', theme = 'sifat', level = 'N4', audio_key = coalesce('9611af8c2e.mp3', audio_key), sort_order = 191
+where type = 'vocab' and front = '厳しい' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '準備', 'persiapan', 'junbi', '旅行の準備を始めます。', 'Saya mulai menyiapkan perjalanan.', null, 'kegiatan', 'N4', '3cbcddb86b.mp3', 192
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '準備' and c.script is null);
+update public.cards set back = 'persiapan', romaji = 'junbi', example = '旅行の準備を始めます。', example_id = 'Saya mulai menyiapkan perjalanan.', theme = 'kegiatan', level = 'N4', audio_key = coalesce('3cbcddb86b.mp3', audio_key), sort_order = 192
+where type = 'vocab' and front = '準備' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '予約', 'reservasi; memesan', 'yoyaku', 'ホテルを予約しました。', 'Saya sudah memesan hotel.', null, 'kegiatan', 'N4', 'ec696f59dd.mp3', 193
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '予約' and c.script is null);
+update public.cards set back = 'reservasi; memesan', romaji = 'yoyaku', example = 'ホテルを予約しました。', example_id = 'Saya sudah memesan hotel.', theme = 'kegiatan', level = 'N4', audio_key = coalesce('ec696f59dd.mp3', audio_key), sort_order = 193
+where type = 'vocab' and front = '予約' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '説明', 'menjelaskan', 'setsumei', '使い方を説明します。', 'Saya akan menjelaskan cara pakainya.', null, 'kegiatan', 'N4', '1b95d5dbc4.mp3', 194
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '説明' and c.script is null);
+update public.cards set back = 'menjelaskan', romaji = 'setsumei', example = '使い方を説明します。', example_id = 'Saya akan menjelaskan cara pakainya.', theme = 'kegiatan', level = 'N4', audio_key = coalesce('1b95d5dbc4.mp3', audio_key), sort_order = 194
+where type = 'vocab' and front = '説明' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '相談', 'berkonsultasi', 'soudan', '先生に将来のことを相談します。', 'Saya berkonsultasi dengan guru soal masa depan.', null, 'kegiatan', 'N4', 'bdab1a0128.mp3', 195
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '相談' and c.script is null);
+update public.cards set back = 'berkonsultasi', romaji = 'soudan', example = '先生に将来のことを相談します。', example_id = 'Saya berkonsultasi dengan guru soal masa depan.', theme = 'kegiatan', level = 'N4', audio_key = coalesce('bdab1a0128.mp3', audio_key), sort_order = 195
+where type = 'vocab' and front = '相談' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '約束', 'janji', 'yakusoku', '友達との約束を守ります。', 'Saya menepati janji dengan teman.', null, 'kegiatan', 'N4', '63b69307de.mp3', 196
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '約束' and c.script is null);
+update public.cards set back = 'janji', romaji = 'yakusoku', example = '友達との約束を守ります。', example_id = 'Saya menepati janji dengan teman.', theme = 'kegiatan', level = 'N4', audio_key = coalesce('63b69307de.mp3', audio_key), sort_order = 196
+where type = 'vocab' and front = '約束' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '探す', 'mencari', 'sagasu', 'なくした鍵を探しています。', 'Saya sedang mencari kunci yang hilang.', null, 'kegiatan', 'N4', 'c1affca2de.mp3', 197
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '探す' and c.script is null);
+update public.cards set back = 'mencari', romaji = 'sagasu', example = 'なくした鍵を探しています。', example_id = 'Saya sedang mencari kunci yang hilang.', theme = 'kegiatan', level = 'N4', audio_key = coalesce('c1affca2de.mp3', audio_key), sort_order = 197
+where type = 'vocab' and front = '探す' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '見つける', 'menemukan', 'mitsukeru', 'いい辞書を見つけました。', 'Saya menemukan kamus yang bagus.', null, 'kegiatan', 'N4', 'fd7f3bdccf.mp3', 198
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '見つける' and c.script is null);
+update public.cards set back = 'menemukan', romaji = 'mitsukeru', example = 'いい辞書を見つけました。', example_id = 'Saya menemukan kamus yang bagus.', theme = 'kegiatan', level = 'N4', audio_key = coalesce('fd7f3bdccf.mp3', audio_key), sort_order = 198
+where type = 'vocab' and front = '見つける' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'vocab', '決める', 'memutuskan', 'kimeru', '出発の日を決めました。', 'Saya sudah memutuskan hari keberangkatan.', null, 'kegiatan', 'N4', 'd3fcc350a4.mp3', 199
+where not exists (select 1 from public.cards c where c.type = 'vocab' and c.front = '決める' and c.script is null);
+update public.cards set back = 'memutuskan', romaji = 'kimeru', example = '出発の日を決めました。', example_id = 'Saya sudah memutuskan hari keberangkatan.', theme = 'kegiatan', level = 'N4', audio_key = coalesce('d3fcc350a4.mp3', audio_key), sort_order = 199
+where type = 'vocab' and front = '決める' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
 select 'kanji', '一', 'Satu', 'ichi', '一人', 'satu orang', null, 'angka', 'N5', 'a724db40a0.mp3', 0
 where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '一' and c.script is null);
 update public.cards set back = 'Satu', romaji = 'ichi', example = '一人', example_id = 'satu orang', theme = 'angka', level = 'N5', audio_key = coalesce('a724db40a0.mp3', audio_key), sort_order = 0
@@ -2043,3 +2543,253 @@ select 'kanji', '多', 'Banyak', 'ta', '多い', 'banyak', null, 'aksi', 'N5', '
 where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '多' and c.script is null);
 update public.cards set back = 'Banyak', romaji = 'ta', example = '多い', example_id = 'banyak', theme = 'aksi', level = 'N5', audio_key = coalesce('5ab8b66eb8.mp3', audio_key), sort_order = 99
 where type = 'kanji' and front = '多' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '回', 'Putaran / Kali', 'kai', '今回', 'kali ini', null, 'angka', 'N4', '98381ca5d3.mp3', 100
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '回' and c.script is null);
+update public.cards set back = 'Putaran / Kali', romaji = 'kai', example = '今回', example_id = 'kali ini', theme = 'angka', level = 'N4', audio_key = coalesce('98381ca5d3.mp3', audio_key), sort_order = 100
+where type = 'kanji' and front = '回' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '度', 'Derajat / Kali', 'do', '今度', 'lain kali', null, 'angka', 'N4', '6badb30428.mp3', 101
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '度' and c.script is null);
+update public.cards set back = 'Derajat / Kali', romaji = 'do', example = '今度', example_id = 'lain kali', theme = 'angka', level = 'N4', audio_key = coalesce('6badb30428.mp3', audio_key), sort_order = 101
+where type = 'kanji' and front = '度' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '番', 'Nomor / Giliran', 'ban', '一番', 'nomor satu / paling', null, 'angka', 'N4', '419d11f5e0.mp3', 102
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '番' and c.script is null);
+update public.cards set back = 'Nomor / Giliran', romaji = 'ban', example = '一番', example_id = 'nomor satu / paling', theme = 'angka', level = 'N4', audio_key = coalesce('419d11f5e0.mp3', audio_key), sort_order = 102
+where type = 'kanji' and front = '番' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '倍', 'Kali lipat', 'bai', '二倍', 'dua kali lipat', null, 'angka', 'N4', 'b667efcd4e.mp3', 103
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '倍' and c.script is null);
+update public.cards set back = 'Kali lipat', romaji = 'bai', example = '二倍', example_id = 'dua kali lipat', theme = 'angka', level = 'N4', audio_key = coalesce('b667efcd4e.mp3', audio_key), sort_order = 103
+where type = 'kanji' and front = '倍' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '朝', 'Pagi', 'chou', '今朝', 'pagi ini', null, 'waktu', 'N4', 'a070399dbf.mp3', 104
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '朝' and c.script is null);
+update public.cards set back = 'Pagi', romaji = 'chou', example = '今朝', example_id = 'pagi ini', theme = 'waktu', level = 'N4', audio_key = coalesce('a070399dbf.mp3', audio_key), sort_order = 104
+where type = 'kanji' and front = '朝' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '昼', 'Siang', 'chuu', '昼ご飯', 'makan siang', null, 'waktu', 'N4', '396b000ef1.mp3', 105
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '昼' and c.script is null);
+update public.cards set back = 'Siang', romaji = 'chuu', example = '昼ご飯', example_id = 'makan siang', theme = 'waktu', level = 'N4', audio_key = coalesce('396b000ef1.mp3', audio_key), sort_order = 105
+where type = 'kanji' and front = '昼' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '夜', 'Malam', 'ya', '今夜', 'malam ini', null, 'waktu', 'N4', '78af1c00ff.mp3', 106
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '夜' and c.script is null);
+update public.cards set back = 'Malam', romaji = 'ya', example = '今夜', example_id = 'malam ini', theme = 'waktu', level = 'N4', audio_key = coalesce('78af1c00ff.mp3', audio_key), sort_order = 106
+where type = 'kanji' and front = '夜' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '春', 'Musim semi', 'shun', '春休み', 'libur musim semi', null, 'waktu', 'N4', '8c2f728807.mp3', 107
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '春' and c.script is null);
+update public.cards set back = 'Musim semi', romaji = 'shun', example = '春休み', example_id = 'libur musim semi', theme = 'waktu', level = 'N4', audio_key = coalesce('8c2f728807.mp3', audio_key), sort_order = 107
+where type = 'kanji' and front = '春' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '夏', 'Musim panas', 'ka', '夏休み', 'libur musim panas', null, 'waktu', 'N4', '1a5e855446.mp3', 108
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '夏' and c.script is null);
+update public.cards set back = 'Musim panas', romaji = 'ka', example = '夏休み', example_id = 'libur musim panas', theme = 'waktu', level = 'N4', audio_key = coalesce('1a5e855446.mp3', audio_key), sort_order = 108
+where type = 'kanji' and front = '夏' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '秋', 'Musim gugur', 'shuu', '秋風', 'angin musim gugur', null, 'waktu', 'N4', '21b6bcf4dc.mp3', 109
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '秋' and c.script is null);
+update public.cards set back = 'Musim gugur', romaji = 'shuu', example = '秋風', example_id = 'angin musim gugur', theme = 'waktu', level = 'N4', audio_key = coalesce('21b6bcf4dc.mp3', audio_key), sort_order = 109
+where type = 'kanji' and front = '秋' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '冬', 'Musim dingin', 'tou', '冬休み', 'libur musim dingin', null, 'waktu', 'N4', '9a00001d9f.mp3', 110
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '冬' and c.script is null);
+update public.cards set back = 'Musim dingin', romaji = 'tou', example = '冬休み', example_id = 'libur musim dingin', theme = 'waktu', level = 'N4', audio_key = coalesce('9a00001d9f.mp3', audio_key), sort_order = 110
+where type = 'kanji' and front = '冬' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '家', 'Rumah / Keluarga', 'ka', '家族', 'keluarga', null, 'orang', 'N4', '710a4d550b.mp3', 111
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '家' and c.script is null);
+update public.cards set back = 'Rumah / Keluarga', romaji = 'ka', example = '家族', example_id = 'keluarga', theme = 'orang', level = 'N4', audio_key = coalesce('710a4d550b.mp3', audio_key), sort_order = 111
+where type = 'kanji' and front = '家' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '族', 'Suku / Keluarga', 'zoku', '親族', 'kerabat', null, 'orang', 'N4', 'e96a371402.mp3', 112
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '族' and c.script is null);
+update public.cards set back = 'Suku / Keluarga', romaji = 'zoku', example = '親族', example_id = 'kerabat', theme = 'orang', level = 'N4', audio_key = coalesce('e96a371402.mp3', audio_key), sort_order = 112
+where type = 'kanji' and front = '族' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '兄', 'Kakak laki-laki', 'kei', 'お兄さん', 'kakak laki-laki (sopan)', null, 'orang', 'N4', 'ecaf215b03.mp3', 113
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '兄' and c.script is null);
+update public.cards set back = 'Kakak laki-laki', romaji = 'kei', example = 'お兄さん', example_id = 'kakak laki-laki (sopan)', theme = 'orang', level = 'N4', audio_key = coalesce('ecaf215b03.mp3', audio_key), sort_order = 113
+where type = 'kanji' and front = '兄' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '姉', 'Kakak perempuan', 'shi', 'お姉さん', 'kakak perempuan (sopan)', null, 'orang', 'N4', '8cf44fafbf.mp3', 114
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '姉' and c.script is null);
+update public.cards set back = 'Kakak perempuan', romaji = 'shi', example = 'お姉さん', example_id = 'kakak perempuan (sopan)', theme = 'orang', level = 'N4', audio_key = coalesce('8cf44fafbf.mp3', audio_key), sort_order = 114
+where type = 'kanji' and front = '姉' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '弟', 'Adik laki-laki', 'tei', '兄弟', 'saudara kandung', null, 'orang', 'N4', '8a0c119f72.mp3', 115
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '弟' and c.script is null);
+update public.cards set back = 'Adik laki-laki', romaji = 'tei', example = '兄弟', example_id = 'saudara kandung', theme = 'orang', level = 'N4', audio_key = coalesce('8a0c119f72.mp3', audio_key), sort_order = 115
+where type = 'kanji' and front = '弟' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '妹', 'Adik perempuan', 'mai', '姉妹', 'saudara perempuan', null, 'orang', 'N4', '09e56db934.mp3', 116
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '妹' and c.script is null);
+update public.cards set back = 'Adik perempuan', romaji = 'mai', example = '姉妹', example_id = 'saudara perempuan', theme = 'orang', level = 'N4', audio_key = coalesce('09e56db934.mp3', audio_key), sort_order = 116
+where type = 'kanji' and front = '妹' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '医', 'Dokter / Medis', 'i', '医者', 'dokter', null, 'orang', 'N4', 'b68960b205.mp3', 117
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '医' and c.script is null);
+update public.cards set back = 'Dokter / Medis', romaji = 'i', example = '医者', example_id = 'dokter', theme = 'orang', level = 'N4', audio_key = coalesce('b68960b205.mp3', audio_key), sort_order = 117
+where type = 'kanji' and front = '医' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '体', 'Tubuh / Badan', 'tai', '体育', 'pendidikan jasmani', null, 'tubuh', 'N4', '3f8db64ebe.mp3', 118
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '体' and c.script is null);
+update public.cards set back = 'Tubuh / Badan', romaji = 'tai', example = '体育', example_id = 'pendidikan jasmani', theme = 'tubuh', level = 'N4', audio_key = coalesce('3f8db64ebe.mp3', audio_key), sort_order = 118
+where type = 'kanji' and front = '体' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '頭', 'Kepala', 'tou', '頭痛', 'sakit kepala', null, 'tubuh', 'N4', 'cccc822ca7.mp3', 119
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '頭' and c.script is null);
+update public.cards set back = 'Kepala', romaji = 'tou', example = '頭痛', example_id = 'sakit kepala', theme = 'tubuh', level = 'N4', audio_key = coalesce('cccc822ca7.mp3', audio_key), sort_order = 119
+where type = 'kanji' and front = '頭' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '顔', 'Wajah', 'gan', '笑顔', 'wajah tersenyum', null, 'tubuh', 'N4', '6658229944.mp3', 120
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '顔' and c.script is null);
+update public.cards set back = 'Wajah', romaji = 'gan', example = '笑顔', example_id = 'wajah tersenyum', theme = 'tubuh', level = 'N4', audio_key = coalesce('6658229944.mp3', audio_key), sort_order = 120
+where type = 'kanji' and front = '顔' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '心', 'Hati / Pikiran', 'shin', '安心', 'tenang / lega', null, 'tubuh', 'N4', '23f85837b5.mp3', 121
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '心' and c.script is null);
+update public.cards set back = 'Hati / Pikiran', romaji = 'shin', example = '安心', example_id = 'tenang / lega', theme = 'tubuh', level = 'N4', audio_key = coalesce('23f85837b5.mp3', audio_key), sort_order = 121
+where type = 'kanji' and front = '心' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '声', 'Suara', 'sei', '大声', 'suara keras', null, 'tubuh', 'N4', '58677cb9f0.mp3', 122
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '声' and c.script is null);
+update public.cards set back = 'Suara', romaji = 'sei', example = '大声', example_id = 'suara keras', theme = 'tubuh', level = 'N4', audio_key = coalesce('58677cb9f0.mp3', audio_key), sort_order = 122
+where type = 'kanji' and front = '声' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '海', 'Laut', 'kai', '海外', 'luar negeri', null, 'tubuh', 'N4', 'b0ae76253e.mp3', 123
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '海' and c.script is null);
+update public.cards set back = 'Laut', romaji = 'kai', example = '海外', example_id = 'luar negeri', theme = 'tubuh', level = 'N4', audio_key = coalesce('b0ae76253e.mp3', audio_key), sort_order = 123
+where type = 'kanji' and front = '海' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '風', 'Angin / Gaya', 'fuu', '台風', 'angin topan', null, 'tubuh', 'N4', 'e0c90900fc.mp3', 124
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '風' and c.script is null);
+update public.cards set back = 'Angin / Gaya', romaji = 'fuu', example = '台風', example_id = 'angin topan', theme = 'tubuh', level = 'N4', audio_key = coalesce('e0c90900fc.mp3', audio_key), sort_order = 124
+where type = 'kanji' and front = '風' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '近', 'Dekat', 'kin', '最近', 'akhir-akhir ini', null, 'arah', 'N4', '746e2dac67.mp3', 125
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '近' and c.script is null);
+update public.cards set back = 'Dekat', romaji = 'kin', example = '最近', example_id = 'akhir-akhir ini', theme = 'arah', level = 'N4', audio_key = coalesce('746e2dac67.mp3', audio_key), sort_order = 125
+where type = 'kanji' and front = '近' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '遠', 'Jauh', 'en', '遠足', 'karyawisata', null, 'arah', 'N4', '5dadf7b451.mp3', 126
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '遠' and c.script is null);
+update public.cards set back = 'Jauh', romaji = 'en', example = '遠足', example_id = 'karyawisata', theme = 'arah', level = 'N4', audio_key = coalesce('5dadf7b451.mp3', audio_key), sort_order = 126
+where type = 'kanji' and front = '遠' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '広', 'Luas', 'kou', '広場', 'lapangan / alun-alun', null, 'arah', 'N4', '05abb16ab5.mp3', 127
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '広' and c.script is null);
+update public.cards set back = 'Luas', romaji = 'kou', example = '広場', example_id = 'lapangan / alun-alun', theme = 'arah', level = 'N4', audio_key = coalesce('05abb16ab5.mp3', audio_key), sort_order = 127
+where type = 'kanji' and front = '広' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '通', 'Melewati / Rutin', 'tsuu', '交通', 'lalu lintas', null, 'arah', 'N4', '369e23f6e7.mp3', 128
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '通' and c.script is null);
+update public.cards set back = 'Melewati / Rutin', romaji = 'tsuu', example = '交通', example_id = 'lalu lintas', theme = 'arah', level = 'N4', audio_key = coalesce('369e23f6e7.mp3', audio_key), sort_order = 128
+where type = 'kanji' and front = '通' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '強', 'Kuat', 'kyou', '勉強', 'belajar', null, 'arah', 'N4', 'e8abf361a8.mp3', 129
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '強' and c.script is null);
+update public.cards set back = 'Kuat', romaji = 'kyou', example = '勉強', example_id = 'belajar', theme = 'arah', level = 'N4', audio_key = coalesce('e8abf361a8.mp3', audio_key), sort_order = 129
+where type = 'kanji' and front = '強' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '重', 'Berat / Bertumpuk', 'juu', '重要', 'penting', null, 'arah', 'N4', 'cbc94230c5.mp3', 130
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '重' and c.script is null);
+update public.cards set back = 'Berat / Bertumpuk', romaji = 'juu', example = '重要', example_id = 'penting', theme = 'arah', level = 'N4', audio_key = coalesce('cbc94230c5.mp3', audio_key), sort_order = 130
+where type = 'kanji' and front = '重' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '室', 'Ruangan', 'shitsu', '教室', 'ruang kelas', null, 'tempat', 'N4', '7e12821a5b.mp3', 131
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '室' and c.script is null);
+update public.cards set back = 'Ruangan', romaji = 'shitsu', example = '教室', example_id = 'ruang kelas', theme = 'tempat', level = 'N4', audio_key = coalesce('7e12821a5b.mp3', audio_key), sort_order = 131
+where type = 'kanji' and front = '室' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '館', 'Gedung', 'kan', '図書館', 'perpustakaan', null, 'tempat', 'N4', '36f9f83211.mp3', 132
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '館' and c.script is null);
+update public.cards set back = 'Gedung', romaji = 'kan', example = '図書館', example_id = 'perpustakaan', theme = 'tempat', level = 'N4', audio_key = coalesce('36f9f83211.mp3', audio_key), sort_order = 132
+where type = 'kanji' and front = '館' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '院', 'Lembaga / RS', 'in', '病院', 'rumah sakit', null, 'tempat', 'N4', '0cad0571d4.mp3', 133
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '院' and c.script is null);
+update public.cards set back = 'Lembaga / RS', romaji = 'in', example = '病院', example_id = 'rumah sakit', theme = 'tempat', level = 'N4', audio_key = coalesce('0cad0571d4.mp3', audio_key), sort_order = 133
+where type = 'kanji' and front = '院' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '町', 'Kota kecil', 'chou', '町中', 'pusat kota', null, 'tempat', 'N4', 'd5107181ec.mp3', 134
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '町' and c.script is null);
+update public.cards set back = 'Kota kecil', romaji = 'chou', example = '町中', example_id = 'pusat kota', theme = 'tempat', level = 'N4', audio_key = coalesce('d5107181ec.mp3', audio_key), sort_order = 134
+where type = 'kanji' and front = '町' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '村', 'Desa', 'son', '村人', 'penduduk desa', null, 'tempat', 'N4', 'c410e22140.mp3', 135
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '村' and c.script is null);
+update public.cards set back = 'Desa', romaji = 'son', example = '村人', example_id = 'penduduk desa', theme = 'tempat', level = 'N4', audio_key = coalesce('c410e22140.mp3', audio_key), sort_order = 135
+where type = 'kanji' and front = '村' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '京', 'Ibu kota', 'kyou', '京都', 'Kyoto', null, 'tempat', 'N4', '3fe44e06f2.mp3', 136
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '京' and c.script is null);
+update public.cards set back = 'Ibu kota', romaji = 'kyou', example = '京都', example_id = 'Kyoto', theme = 'tempat', level = 'N4', audio_key = coalesce('3fe44e06f2.mp3', audio_key), sort_order = 136
+where type = 'kanji' and front = '京' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '都', 'Metropolis / Ibu kota', 'to', '都合', 'keadaan / jadwal', null, 'tempat', 'N4', 'f5a6ca0abe.mp3', 137
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '都' and c.script is null);
+update public.cards set back = 'Metropolis / Ibu kota', romaji = 'to', example = '都合', example_id = 'keadaan / jadwal', theme = 'tempat', level = 'N4', audio_key = coalesce('f5a6ca0abe.mp3', audio_key), sort_order = 137
+where type = 'kanji' and front = '都' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '思', 'Berpikir / Merasa', 'shi', '思い出', 'kenangan', null, 'aksi', 'N4', '1a1f8b9160.mp3', 138
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '思' and c.script is null);
+update public.cards set back = 'Berpikir / Merasa', romaji = 'shi', example = '思い出', example_id = 'kenangan', theme = 'aksi', level = 'N4', audio_key = coalesce('1a1f8b9160.mp3', audio_key), sort_order = 138
+where type = 'kanji' and front = '思' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '知', 'Mengetahui', 'chi', '知識', 'pengetahuan', null, 'aksi', 'N4', '00488d4f41.mp3', 139
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '知' and c.script is null);
+update public.cards set back = 'Mengetahui', romaji = 'chi', example = '知識', example_id = 'pengetahuan', theme = 'aksi', level = 'N4', audio_key = coalesce('00488d4f41.mp3', audio_key), sort_order = 139
+where type = 'kanji' and front = '知' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '考', 'Memikirkan', 'kou', '考え', 'gagasan / pikiran', null, 'aksi', 'N4', '79bc6d8302.mp3', 140
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '考' and c.script is null);
+update public.cards set back = 'Memikirkan', romaji = 'kou', example = '考え', example_id = 'gagasan / pikiran', theme = 'aksi', level = 'N4', audio_key = coalesce('79bc6d8302.mp3', audio_key), sort_order = 140
+where type = 'kanji' and front = '考' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '教', 'Mengajar', 'kyou', '教師', 'guru', null, 'aksi', 'N4', '13fa57977a.mp3', 141
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '教' and c.script is null);
+update public.cards set back = 'Mengajar', romaji = 'kyou', example = '教師', example_id = 'guru', theme = 'aksi', level = 'N4', audio_key = coalesce('13fa57977a.mp3', audio_key), sort_order = 141
+where type = 'kanji' and front = '教' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '作', 'Membuat', 'saku', '作文', 'karangan', null, 'aksi', 'N4', 'b0b1f1ee87.mp3', 142
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '作' and c.script is null);
+update public.cards set back = 'Membuat', romaji = 'saku', example = '作文', example_id = 'karangan', theme = 'aksi', level = 'N4', audio_key = coalesce('b0b1f1ee87.mp3', audio_key), sort_order = 142
+where type = 'kanji' and front = '作' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '使', 'Menggunakan', 'shi', '大使館', 'kedutaan besar', null, 'aksi', 'N4', 'da2d097a23.mp3', 143
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '使' and c.script is null);
+update public.cards set back = 'Menggunakan', romaji = 'shi', example = '大使館', example_id = 'kedutaan besar', theme = 'aksi', level = 'N4', audio_key = coalesce('da2d097a23.mp3', audio_key), sort_order = 143
+where type = 'kanji' and front = '使' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '待', 'Menunggu', 'tai', '招待', 'undangan', null, 'aksi', 'N4', '0ee95a5974.mp3', 144
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '待' and c.script is null);
+update public.cards set back = 'Menunggu', romaji = 'tai', example = '招待', example_id = 'undangan', theme = 'aksi', level = 'N4', audio_key = coalesce('0ee95a5974.mp3', audio_key), sort_order = 144
+where type = 'kanji' and front = '待' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '歩', 'Berjalan kaki', 'ho', '散歩', 'jalan-jalan', null, 'aksi', 'N4', 'b2a2c7fef2.mp3', 145
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '歩' and c.script is null);
+update public.cards set back = 'Berjalan kaki', romaji = 'ho', example = '散歩', example_id = 'jalan-jalan', theme = 'aksi', level = 'N4', audio_key = coalesce('b2a2c7fef2.mp3', audio_key), sort_order = 145
+where type = 'kanji' and front = '歩' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '走', 'Berlari', 'sou', '競走', 'lomba lari', null, 'aksi', 'N4', '0893b8fa23.mp3', 146
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '走' and c.script is null);
+update public.cards set back = 'Berlari', romaji = 'sou', example = '競走', example_id = 'lomba lari', theme = 'aksi', level = 'N4', audio_key = coalesce('0893b8fa23.mp3', audio_key), sort_order = 146
+where type = 'kanji' and front = '走' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '起', 'Bangun / Terjadi', 'ki', '早起き', 'bangun pagi', null, 'aksi', 'N4', 'a5a6553364.mp3', 147
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '起' and c.script is null);
+update public.cards set back = 'Bangun / Terjadi', romaji = 'ki', example = '早起き', example_id = 'bangun pagi', theme = 'aksi', level = 'N4', audio_key = coalesce('a5a6553364.mp3', audio_key), sort_order = 147
+where type = 'kanji' and front = '起' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '買', 'Membeli', 'bai', '買い物', 'belanja', null, 'aksi', 'N4', 'd5e991c5fe.mp3', 148
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '買' and c.script is null);
+update public.cards set back = 'Membeli', romaji = 'bai', example = '買い物', example_id = 'belanja', theme = 'aksi', level = 'N4', audio_key = coalesce('d5e991c5fe.mp3', audio_key), sort_order = 148
+where type = 'kanji' and front = '買' and script is null;
+insert into public.cards (type, front, back, romaji, example, example_id, script, theme, level, audio_key, sort_order)
+select 'kanji', '開', 'Membuka', 'kai', '開始', 'mulai / pembukaan', null, 'aksi', 'N4', '11c4c23c0a.mp3', 149
+where not exists (select 1 from public.cards c where c.type = 'kanji' and c.front = '開' and c.script is null);
+update public.cards set back = 'Membuka', romaji = 'kai', example = '開始', example_id = 'mulai / pembukaan', theme = 'aksi', level = 'N4', audio_key = coalesce('11c4c23c0a.mp3', audio_key), sort_order = 149
+where type = 'kanji' and front = '開' and script is null;

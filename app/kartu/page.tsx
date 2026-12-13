@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { loadCatalogCards } from "@/lib/catalog-store";
+import type { CardLevel } from "@/lib/cards";
 import {
   KANJI_CATEGORY_LABELS,
   KANJI_CATEGORY_ORDER,
@@ -11,7 +12,7 @@ import KartuTabsClient from "./KartuTabsClient";
 export const metadata: Metadata = {
   title: "Daftar Kartu: Hongo Study SRS",
   description:
-    "104 hiragana, 104 katakana, 100 kosakata JLPT N5, dan 100 kanji N5 lengkap dengan audio pelafalan. Terbuka tanpa login.",
+    "208 kana lengkap, 200 kosakata JLPT N5–N4, dan 150 kanji N5–N4 lengkap dengan audio pelafalan. Terbuka tanpa login.",
 };
 
 function isTheme(value: string | undefined): value is VocabTheme {
@@ -22,19 +23,27 @@ function isKanjiCategory(value: string | undefined): value is KanjiCategory {
   return value !== undefined && (KANJI_CATEGORY_ORDER as string[]).includes(value);
 }
 
+function isLevel(value: string | undefined): value is CardLevel {
+  return value === "N5" || value === "N4";
+}
+
 export default async function KartuPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tema?: string; kanji?: string; tab?: string }>;
+  searchParams: Promise<{ tema?: string; kanji?: string; tab?: string; level?: string }>;
 }) {
-  const [{ tema, kanji: kanjiParam, tab }, { cards }] = await Promise.all([
+  const [{ tema, kanji: kanjiParam, tab, level: levelParam }, { cards }] = await Promise.all([
     searchParams,
     loadCatalogCards(),
   ]);
-  const hiragana = cards.filter((c) => c.type === "kana" && c.script === "hiragana");
-  const katakana = cards.filter((c) => c.type === "kana" && c.script === "katakana");
-  const allVocab = cards.filter((c) => c.type === "vocab");
-  const allKanji = cards.filter((c) => c.type === "kanji");
+
+  const activeLevel = isLevel(levelParam) ? levelParam : null;
+  const levelFiltered = activeLevel ? cards.filter((c) => c.level === activeLevel) : cards;
+
+  const hiragana = levelFiltered.filter((c) => c.type === "kana" && c.script === "hiragana");
+  const katakana = levelFiltered.filter((c) => c.type === "kana" && c.script === "katakana");
+  const allVocab = levelFiltered.filter((c) => c.type === "vocab");
+  const allKanji = levelFiltered.filter((c) => c.type === "kanji");
 
   const activeTheme = isTheme(tema) ? tema : null;
   const activeKanjiCategory = isKanjiCategory(kanjiParam) ? kanjiParam : null;
@@ -59,8 +68,9 @@ export default async function KartuPage({
         <div className="workspace-aura-inner">
           <h1>Daftar Kartu</h1>
           <p className="page-lead">
-            Mode tamu: semua {cards.length} kartu terbuka tanpa login dan dilengkapi
-            audio pelafalan. Saring kana, tema kosakata, atau kategori kanji.
+            Mode tamu: seluruh {cards.length} kartu (JLPT N5–N4) terbuka tanpa login
+            dan dilengkapi audio pelafalan. Saring menurut level JLPT, kana, tema
+            kosakata, atau kategori kanji.
           </p>
         </div>
       </section>
@@ -73,6 +83,7 @@ export default async function KartuPage({
           totalVocabCount={allVocab.length}
           kanji={kanji}
           totalKanjiCount={allKanji.length}
+          activeLevel={activeLevel}
           activeTheme={activeTheme}
           themeOrder={THEME_ORDER}
           themeLabels={THEME_LABELS}

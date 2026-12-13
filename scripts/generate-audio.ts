@@ -17,8 +17,8 @@ import {
 } from "node:fs";
 import { resolve } from "node:path";
 import { HIRAGANA, KATAKANA } from "../data/kana.ts";
-import { KANJI_N5 } from "../data/kanji.ts";
-import { VOCAB_N5 } from "../data/vocab.ts";
+import { KANJI_N4, KANJI_N5 } from "../data/kanji.ts";
+import { VOCAB_N4, VOCAB_N5 } from "../data/vocab.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const AUDIO_DIR = resolve(ROOT, "public/audio");
@@ -82,14 +82,15 @@ HIRAGANA.forEach((h, i) => {
   registerClip(ttsText, [h.char, k.char], [h.char, k.char]);
 });
 
-// 2. 100 kosakata N5 (pakai reading kana agar pembacaan kanji selalu tepat) + 100 contoh kalimat
-for (const v of VOCAB_N5) {
-  registerClip(v.reading, [v.reading, v.japanese], [v.reading, v.japanese]);
+// 2. 200 kosakata N5 & N4 (pakai katakana asli untuk kata serapan atau reading kana) + contoh kalimat
+for (const v of [...VOCAB_N5, ...VOCAB_N4]) {
+  const ttsWord = /^[\u30A0-\u30FFー]+$/.test(v.japanese) ? v.japanese : v.reading;
+  registerClip(ttsWord, [v.reading, v.japanese], [v.reading, v.japanese]);
   registerClip(v.example, [v.example], [v.example]);
 }
 
-// 3. 100 contoh kata majemuk Kanji N5 (memakai bacaan kana & kata majemuknya)
-for (const k of KANJI_N5) {
+// 3. 150 contoh kata majemuk Kanji N5 & N4 (memakai bacaan kana & kata majemuknya)
+for (const k of [...KANJI_N5, ...KANJI_N4]) {
   registerClip(
     k.exampleReading,
     [k.exampleReading, k.example],

@@ -1,6 +1,6 @@
 // Tes logika kuis (Fase 3) dan integritas tema kosakata: logika murni.
 import assert from "node:assert/strict";
-import { VOCAB_N5, THEME_ORDER } from "../data/vocab.ts";
+import { VOCAB_N5, VOCAB_N4, THEME_ORDER } from "../data/vocab.ts";
 import {
   buildMultipleChoice,
   buildRomajiQuestion,
@@ -22,17 +22,27 @@ function eq<T>(actual: T, expected: T, msg: string) {
   checks++;
 }
 
-// --- Tema: semua kata punya tema valid, semua tema terisi, total 100 ---
+// --- Tema: semua kata N5 & N4 punya tema valid, semua tema terisi ---
 {
   const valid = new Set<string>(THEME_ORDER);
-  ok(VOCAB_N5.every((v) => valid.has(v.theme)), "ada kata dengan tema tidak dikenal");
-  const counts = new Map<string, number>();
-  for (const v of VOCAB_N5) counts.set(v.theme, (counts.get(v.theme) ?? 0) + 1);
-  eq(counts.size, THEME_ORDER.length, "semua tema harus terisi");
-  let total = 0;
-  for (const n of counts.values()) total += n;
-  eq(total, 100, "total kata bertema harus 100");
-  ok(Math.min(...counts.values()) >= 5, "tema terkecil minimal 5 kata");
+  ok(VOCAB_N5.every((v) => valid.has(v.theme)), "ada kata N5 dengan tema tidak dikenal");
+  ok(VOCAB_N4.every((v) => valid.has(v.theme)), "ada kata N4 dengan tema tidak dikenal");
+
+  const n5Counts = new Map<string, number>();
+  for (const v of VOCAB_N5) n5Counts.set(v.theme, (n5Counts.get(v.theme) ?? 0) + 1);
+  eq(n5Counts.size, THEME_ORDER.length, "semua tema N5 harus terisi");
+  let n5Total = 0;
+  for (const n of n5Counts.values()) n5Total += n;
+  eq(n5Total, 150, "total kata N5 bertema harus 150");
+  ok(Math.min(...n5Counts.values()) >= 5, "tema terkecil N5 minimal 5 kata");
+
+  const n4Counts = new Map<string, number>();
+  for (const v of VOCAB_N4) n4Counts.set(v.theme, (n4Counts.get(v.theme) ?? 0) + 1);
+  eq(n4Counts.size, THEME_ORDER.length, "semua tema N4 harus terisi");
+  let n4Total = 0;
+  for (const n of n4Counts.values()) n4Total += n;
+  eq(n4Total, 50, "total kata N4 bertema harus 50");
+  ok(Math.min(...n4Counts.values()) >= 3, "tema terkecil N4 minimal 3 kata");
 }
 
 // --- weaknessScore: gagal > baru > dikuasai, selalu 0..1 ---

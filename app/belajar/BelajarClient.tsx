@@ -6,9 +6,12 @@ import {
   getAllCards,
   HIRAGANA_CARDS,
   KANJI_CARDS,
+  KANJI_N4_CARDS,
   KATAKANA_CARDS,
   VOCAB_CARDS,
+  VOCAB_N4_CARDS,
   type Card,
+  type CardLevel,
 } from "@/lib/cards";
 import { KANJI_CATEGORY_LABELS } from "@/data/kanji";
 import {
@@ -39,6 +42,7 @@ import { showStudioToast } from "@/app/components/StudioToastHost";
 
 type Phase = "loading" | "error" | "empty" | "studying" | "done";
 type StudyDeck = "semua" | "kana" | "kosakata" | "kanji";
+type StudyLevel = "all" | CardLevel;
 
 const DECK_INDEX: Record<StudyDeck, number> = {
   semua: 0,
@@ -47,10 +51,17 @@ const DECK_INDEX: Record<StudyDeck, number> = {
   kanji: 3,
 };
 
+const LEVEL_INDEX: Record<StudyLevel, number> = {
+  all: 0,
+  N5: 1,
+  N4: 2,
+};
+
 export default function BelajarClient() {
   const { user, loading: authLoading } = useAuth();
   const [phase, setPhase] = useState<Phase>("loading");
   const [deck, setDeck] = useState<StudyDeck>("semua");
+  const [levelFilter, setLevelFilter] = useState<StudyLevel>("all");
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [queue, setQueue] = useState<Card[]>([]);
   const [index, setIndex] = useState(0);
@@ -75,14 +86,18 @@ export default function BelajarClient() {
       const target = settings.dailyTarget;
       setDailyTarget(target);
       const allCards = getAllCards();
+      const byLevel =
+        levelFilter === "all"
+          ? allCards
+          : allCards.filter((c) => c.level === levelFilter);
       const pool =
         deck === "kana"
-          ? allCards.filter((c) => c.type === "kana")
+          ? byLevel.filter((c) => c.type === "kana")
           : deck === "kosakata"
-            ? allCards.filter((c) => c.type === "vocab")
+            ? byLevel.filter((c) => c.type === "vocab")
             : deck === "kanji"
-              ? allCards.filter((c) => c.type === "kanji")
-              : allCards;
+              ? byLevel.filter((c) => c.type === "kanji")
+              : byLevel;
       const picked = selectDueCards(pool, progress, today, target);
       if (picked.length === 0) {
         const upcoming = Object.values(progress)
@@ -102,7 +117,7 @@ export default function BelajarClient() {
       setErrorMsg(err instanceof Error ? err.message : "Terjadi kesalahan saat memuat progres.");
       setPhase("error");
     }
-  }, [user, authLoading, deck]);
+  }, [user, authLoading, deck, levelFilter]);
 
   useEffect(() => {
     void startSession();
@@ -273,23 +288,65 @@ export default function BelajarClient() {
       <div className="page-shell">
         <div className="study-deck-bar">
           <StudioTabs
+            label="Fokus level JLPT sesi belajar"
+            selected={LEVEL_INDEX[levelFilter]}
+            options={[
+              {
+                value: "all",
+                label: `Semua level (${HIRAGANA_CARDS.length + KATAKANA_CARDS.length + VOCAB_CARDS.length + VOCAB_N4_CARDS.length + KANJI_CARDS.length + KANJI_N4_CARDS.length})`,
+              },
+              {
+                value: "N5",
+                label: `JLPT N5 (${HIRAGANA_CARDS.length + KATAKANA_CARDS.length + VOCAB_CARDS.length + KANJI_CARDS.length})`,
+              },
+              {
+                value: "N4",
+                label: `JLPT N4 (${VOCAB_N4_CARDS.length + KANJI_N4_CARDS.length})`,
+              },
+            ]}
+            onChange={(_, val) => {
+              stopJapaneseAudio();
+              const nextLevel = val as StudyLevel;
+              setLevelFilter(nextLevel);
+              if (nextLevel === "N4" && deck === "kana") {
+                setDeck("semua");
+              }
+            }}
+          />
+
+          <StudioTabs
             label="Fokus dek sesi belajar"
             selected={DECK_INDEX[deck]}
             options={[
               {
                 value: "semua",
-                label: `Semua (${HIRAGANA_CARDS.length + KATAKANA_CARDS.length + VOCAB_CARDS.length + KANJI_CARDS.length})`,
+                label:
+                  levelFilter === "N4"
+                    ? `Semua N4 (${VOCAB_N4_CARDS.length + KANJI_N4_CARDS.length})`
+                    : levelFilter === "N5"
+                      ? `Semua N5 (${HIRAGANA_CARDS.length + KATAKANA_CARDS.length + VOCAB_CARDS.length + KANJI_CARDS.length})`
+                      : `Semua (${HIRAGANA_CARDS.length + KATAKANA_CARDS.length + VOCAB_CARDS.length + VOCAB_N4_CARDS.length + KANJI_CARDS.length + KANJI_N4_CARDS.length})`,
               },
               {
                 value: "kana",
-                label: `Kana (${HIRAGANA_CARDS.length + KATAKANA_CARDS.length})`,
+                label: `Kana (${levelFilter === "N4" ? 0 : HIRAGANA_CARDS.length + KATAKANA_CARDS.length})`,
               },
-              { value: "kosakata", label: `Kosakata (${VOCAB_CARDS.length})` },
-              { value: "kanji", label: `Kanji (${KANJI_CARDS.length})` },
+              {
+                value: "kosakata",
+                label: `Kosakata (${levelFilter === "N4" ? VOCAB_N4_CARDS.length : levelFilter === "N5" ? VOCAB_CARDS.length : VOCAB_CARDS.length + VOCAB_N4_CARDS.length})`,
+              },
+              {
+                value: "kanji",
+                label: `Kanji (${levelFilter === "N4" ? KANJI_N4_CARDS.length : levelFilter === "N5" ? KANJI_CARDS.length : KANJI_CARDS.length + KANJI_N4_CARDS.length})`,
+              },
             ]}
             onChange={(_, val) => {
               stopJapaneseAudio();
-              setDeck(val as StudyDeck);
+              const nextDeck = val as StudyDeck;
+              if (levelFilter === "N4" && nextDeck === "kana") {
+                setLevelFilter("N5");
+              }
+              setDeck(nextDeck);
             }}
           />
         </div>
@@ -344,12 +401,12 @@ export default function BelajarClient() {
                           : " · Dasar"
                     }`
                   : current.type === "kanji"
-                    ? `Kanji N5${
+                    ? `Kanji ${current.level}${
                         current.kanjiCategory
                           ? ` · ${KANJI_CATEGORY_LABELS[current.kanjiCategory]}`
                           : ""
                       }`
-                    : "Kosakata N5"}
+                    : `Kosakata ${current.level}`}
               </span>
 
               <span className="flashcard-front" lang="ja">

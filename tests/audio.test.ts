@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { VOCAB_N5 } from "../data/vocab.ts";
-import { KANJI_N5 } from "../data/kanji.ts";
+import { VOCAB_N4, VOCAB_N5 } from "../data/vocab.ts";
+import { KANJI_N4, KANJI_N5 } from "../data/kanji.ts";
 import { getAllCards } from "../lib/cards.ts";
 import { audioPublicPath, resolveAudioFile } from "../lib/audio-helpers.ts";
 
@@ -52,19 +52,19 @@ function checkAudioFile(fileName: string | null | undefined, label: string) {
 }
 
 const allCards = getAllCards();
-eq(allCards.length, 408, "harus menguji 408 kartu");
+eq(allCards.length, 558, "harus menguji 558 kartu");
 for (const card of allCards) {
   checkAudioFile(card.audioKey, `kartu ${card.id}`);
   const resolved = resolveAudioFile(card.reading ?? card.front, manifest, card.audioKey);
   ok(Boolean(resolved), `resolveAudioFile harus menemukan audio untuk ${card.id}`);
 }
 
-for (const v of VOCAB_N5) {
+for (const v of [...VOCAB_N5, ...VOCAB_N4]) {
   const exFile = resolveAudioFile(v.example, manifest);
   checkAudioFile(exFile, `contoh kalimat '${v.japanese}'`);
 }
 
-for (const k of KANJI_N5) {
+for (const k of [...KANJI_N5, ...KANJI_N4]) {
   const exFile = resolveAudioFile(k.exampleReading, manifest);
   checkAudioFile(exFile, `contoh kata kanji '${k.kanji}' (${k.example})`);
 }
